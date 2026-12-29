@@ -1,6 +1,8 @@
 # Credits
 
-What in here was made by other people or by AI tools. Everything else was written for these games, with the help of Claude.
+What in here was made by other people or by AI tools. Everything else was made for these games, with the help of Claude.
+
+The code is under the MIT License. The story, characters, art and tunes are reserved: [LICENSE](LICENSE) says exactly what is covered. The work listed below that belongs to other people keeps the licence named beside it.
 
 ## Made with AI
 

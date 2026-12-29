@@ -2,7 +2,9 @@
 
 The source of four space games that run in a browser: Hangar, Broken Moon, Long Dusk and Ringfall. A hobby project, made with Claude.
 
-Who made what else is in here: [CREDITS.md](CREDITS.md). There is no licence to reuse the code, story, characters or art.
+Who made what else is in here: [CREDITS.md](CREDITS.md).
+
+**Reuse:** the code is under the [MIT License](LICENSE), so you can use it freely. The story, characters, art and tunes are not, even where they sit inside code files: please ask first. Work by other people keeps its own licence.
 
 To play one on your own computer, run `python3 -m http.server` in `bm/` (Broken Moon, with the others inside it), then open http://localhost:8000.
 

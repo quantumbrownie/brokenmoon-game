@@ -1,0 +1,40 @@
+The MIT License below covers the code only: the programs, scripts, shaders and
+build tools in this repository.
+
+It does not cover the following, even where they sit inside a code file or a
+finished page. They are Copyright (c) 2026 quantumbrownie, all rights reserved:
+
+- the story and the words players read: dialogue, missions, names, and the
+  descriptions of ships, places and people (for example in sh/story.js,
+  sh/missions.js and the ship lists in sh/ships*.js)
+- the characters: who they are, how they look, their portraits and 3D models
+  (for example crew/, pl/pilots.js, c3/full/, barty.js, and every file ending
+  in 3d.js or _fine.js)
+- the other art and the tunes, wherever they are stored
+
+Please ask before using any of those. Work by other people (star map pictures
+and data, surfaces, fonts, three.js) keeps its own licence: see CREDITS.md.
+
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 quantumbrownie
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
