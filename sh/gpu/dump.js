@@ -24,7 +24,7 @@ const PLAY = {
   rooms: inside + `for(const z of[0,-4.4,-7,-9.6,-14]){Object.assign(__g.WALK,{x:0,z:z*1.36,y:0,vx:0,vz:0});${step(14)}__g.draw()}` + climb(1) + `for(const z of[2.5,1,-.4]){Object.assign(__g.WALK,{x:0,z:z*1.36,y:z>1?0:3.1,vx:0,vz:0});${step(14)}__g.draw()}` + climb(0),
 };
 for (const id of ['rookring', 'rookdrum', 'rookmant']) PLAY['outside ' + id] = `__g.SAVE.rook='${id}';__g.hangar();${step(30)}__g.draw();__g.home('home');${step(10)}__g.draw();`;
-for (let i = 0; i < 4; i++) PLAY['missions ' + i] = `for(let m=${i};m<__g.MS.length;m+=4){__g.start(m);${step(60)}__g.draw();${step(60)}__g.draw()}`;
+for (let i = 0; i < 4; i++) PLAY['missions ' + i] = `document.getElementById('hf').click();/* out of the hangar the way a player goes, so the dust around the ship is there too */for(let m=${i};m<__g.MS.length;m+=4){__g.start(m);${step(60)}__g.draw();${step(60)}__g.draw()}`;
 
 (async () => {
   const server = http.createServer((q, a) => fs.readFile(path.join(ROOT, q.url.split('?')[0].replace(/\/$/, '/index.html')), (e, b) => { a.writeHead(e ? 404 : 200, { 'content-type': /js$/.test(q.url) ? 'text/javascript' : 'text/html' }); a.end(e ? '' : b); })).listen(0);

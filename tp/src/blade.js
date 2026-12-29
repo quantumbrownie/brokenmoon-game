@@ -24,7 +24,7 @@ function bladeMoves(id,Q,FT){
   pe:Q(.38,{wi:.01,wo:.2},[0,{ry:-.26,rp:.3,sx:.2,hx:-.2,lax:.9,laz:.1,lex:.1,rax:-.7,raz:.9,rex:.3,...FT(.05,-.16,-.10,.24),lfp:.9}],[.20,{ry:-.24,rp:.3,sx:.2,hx:-.2,lax:.9,laz:.1,lex:.1,rax:-.7,raz:.9,rex:.3,...FT(.05,-.16,-.10,.24),lfp:.9}],[.38,{}])}}
 // ---- swapping ----
 function bladeUI(){const b=BL[P.id];document.body.classList.toggle('blade',!!P.bl);$('swb').textContent=P.bl?b.gun:b.mel;$('skb').textContent=b.sk;$('stm').textContent=P.bl?b.mel:b.gun;$('skn').textContent=b.sk}
-function swap(to){if(P.hp<=0||G.fi||P.spL||P.swc>0||to===P.bl)return;P.bl=P.bl?0:1;P.swc=.2;P.swT=1.8;P.q=0;P.cb=0;P.aim=P.aimT=0;P.tgt=null;P.cd=Math.max(P.cd,.12);SV.mode=P.bl?'blade':'gun';save();bladeUI();SN.swap(P.bl);const c=HCOL[P.id];FXs.ring(P.p.x,P.p.y+1,P.p.z,.2,1.3,.28,c,CAM.position.x-P.p.x,.2,CAM.position.z-P.p.z);if(P.bl&&(SV.blh=(SV.blh||0)+1)<=2){save();tip('bl')}}
+function swap(to){if(P.hp<=0||G.fi||P.spL||P.swc>0||to===P.bl)return;P.bl=P.bl?0:1;P.swc=.2;P.swT=1.8;P.twl=.42;P.q=0;P.cb=0;P.aim=P.aimT=0;P.tgt=null;P.cd=Math.max(P.cd,.12);SV.mode=P.bl?'blade':'gun';save();bladeUI();SN.swap(P.bl);const c=HCOL[P.id];FXs.ring(P.p.x,P.p.y+1,P.p.z,.2,1.3,.28,c,CAM.position.x-P.p.x,.2,CAM.position.z-P.p.z);if(P.bl&&(SV.blh=(SV.blh||0)+1)<=2){save();tip('bl')}}
 function swapHit(){if(P.swT>0){P.swT=0;if(G.act)style('swp',34,'Quick change')}}
 // who a blow would go to: nearest, favouring the way he's heading
 function bladePick(w){P.tgt=near(8.5,w.lengthSq()>.05?Math.atan2(w.x,w.z):P.face);return P.tgt}
