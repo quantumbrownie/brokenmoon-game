@@ -233,6 +233,13 @@ vec3 eye1(vec3 c,vec3 p,vec4 a,vec4 b,vec4 d,float bl,vec2 o){float s=(p.x-a.x)/
 vec3 lips(vec3 c,vec3 p){if(mo<.02||mth.w<.001||p.z<.02)return c;float s=(p.x-mth.x)/(mth.w*(.86+.14*mo));if(abs(s)>1.)return c;float t=mth.y+mth.z*s*s,h=.0066*mo*pow(1.-s*s,.6),d=(t-p.y)/max(h,1e-5);float in_=smoothstep(-.0003,.0002,t-p.y)*smoothstep(-.0002,.0004,h-(t-p.y))*smoothstep(.0004,.0014,h);vec3 k=mix(vec3(.20,.06,.08),vec3(.58,.24,.24),smoothstep(.55,.95,d));k=mix(k,vec3(.90,.87,.84),(1.-smoothstep(.26,.34,d))*smoothstep(.0018,.0034,h)*step(mth.w,.013));c=mix(c,c*vec3(.80,.62,.62),smoothstep(h+.0026,h+.0008,t-p.y)*step(t-h,p.y+.003)*step(p.y,t-h)*smoothstep(.0004,.002,h));return mix(c,k,in_);}
 vec3 eyes(vec3 c,vec3 p,vec3 H,vec3 r,vec3 u){if(p.y<1.03||p.z<.02||abs(p.x)>.037)return c;vec3 f=normalize(fw);vec2 o=vec2(dot(H-f,r),dot(H-f,u))/.9;o/=max(1.,length(o)/.95);vec3 k=p.x<0.?eye1(c,p,ey[0],ey[1],ey[2],bk*ey[6].y,o):eye1(c,p,ey[3],ey[4],ey[5],bk*ey[6].y,o);return mix(k,c,bk*(1.-ey[6].y));}
 `;
+// cloth for the more detailed men: a fine twill or a plain weave, seen only from close by. It isn't in their pictures: it is worked out here, so it needs no memory. CLOTH says where, for each man: tw twill, dk the same on near black, wh plain weave on white. Skin, hair, leather and metal are left alone
+const CLOTH={
+ barty:'k*=max(step(p.z,.03),smoothstep(.0205,.0225,distance(p.xy,vec2(.079,.887))));tw=smoothstep(.45,.62,(a-b)/max(a,.01))*step(c.g,c.b*1.35+.02);dk=1.-smoothstep(.20,.30,a);wh=smoothstep(.62,.72,b)*step(c.r,c.b+.05);',// all but his red medal
+ moss:'tw=smoothstep(.03,.10,c.b-c.r)*step(c.g,c.b+.02)*step(p.y,.95);',// his dungarees
+ teo:'float leg=step(.285,p.y)*step(p.y,.605)*step(abs(p.x),.125);dk=leg*(1.-smoothstep(.25,.35,a));wh=smoothstep(.55,.68,b)*step(c.r,c.b+.09)*step(abs(p.x),.075)*step(.0,p.z)*step(p.y,.95);'};// trousers and shirt; the jacket, gloves and boots are leather
+const WEAVE=id=>`uniform float wv;vec3 weave(vec3 c,vec3 p,vec3 n){vec2 q=vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y)/.0021;float e=length(fwidth(p))/.0021,k=wv*(1.-smoothstep(.16,.42,e));if(k<.01)return c;float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b)),tw=0.,dk=0.,wh=0.;${CLOTH[id]}
+float t=.62*sin(6.2832*(q.x+q.y))+.38*sin(6.2832*(q.x-q.y)*.5)*sin(6.2832*(q.x+q.y)),l=.5*(sin(6.2832*q.x)+sin(6.2832*q.y));return c*(1.+k*(tw*.13*t+wh*.022*l))+k*dk*.020*t;}`;
 
 // ---------- the three men: models, joints and what they carry ----------
 const HERO={
@@ -249,13 +256,6 @@ if(pw>1.5){vec3 am=mix(mix(vec3(.30,.34,.46),vec3(.42,.52,.70),N.y*.5+.5),vec3(.
 if(pw>.5){float n2=dot(N,sd2);k=max(k,smoothstep(-.10,.14,n2)*.55*mix(.4,1.,s));vec3 am=mix(vec3(.66,.62,.66),vec3(.74,.80,.82),N.y*.5+.5);if(glK>0.)am=mix(am,max(gi(w+N*.2,N),vec3(.12,.12,.13)),.8*glK);vec3 o=c*mix(am,vec3(1.62,1.36,1.14),k);float r=pow(1.-clamp(dot(N,V),0.,1.),2.6),b=smoothstep(-.2,.6,dot(-V,sd));o+=vec3(1.25,.92,.72)*r*b*smoothstep(-.6,.3,max(nl,n2))*.75*mix(.4,1.,s);return mix(o,vec3(1.6,.25,.2),hurt*.38);}
 vec3 am=mix(vec3(.44,.39,.50),vec3(.66,.52,.54),N.y*.5+.5);if(glK>0.)am=mix(am,max(gi(w+N*.2,N),vec3(.15,.12,.17))*1.12,.75*glK);vec3 o=c*mix(am,vec3(1.36,1.00,.72),k);float r=pow(1.-clamp(dot(N,V),0.,1.),2.4);
 float bk=smoothstep(-.35,.5,dot(-V,sd));o+=(vec3(1.5,.62,.24)*bk*smoothstep(-.55,.35,nl)*.9+vec3(.16,.26,.50)*(1.-bk)*.7)*r*mix(.35,1.,s);o=mix(o,vec3(1.6,.25,.2),hurt*.38);return o;}`;
-// cloth for the more detailed men: a fine twill or a plain weave, seen only from close by. It isn't in their pictures: it is worked out here, so it needs no memory. CLOTH says where, for each man: tw twill, dk the same on near black, wh plain weave on white. Skin, hair, leather and metal are left alone
-const CLOTH={
- barty:'k*=max(step(p.z,.03),smoothstep(.0205,.0225,distance(p.xy,vec2(.079,.887))));tw=smoothstep(.45,.62,(a-b)/max(a,.01))*step(c.g,c.b*1.35+.02);dk=1.-smoothstep(.20,.30,a);wh=smoothstep(.62,.72,b)*step(c.r,c.b+.05);',// all but his red medal
- moss:'tw=smoothstep(.03,.10,c.b-c.r)*step(c.g,c.b+.02)*step(p.y,.95);',// his dungarees
- teo:'float leg=step(.285,p.y)*step(p.y,.605)*step(abs(p.x),.125);dk=leg*(1.-smoothstep(.25,.35,a));wh=smoothstep(.55,.68,b)*step(c.r,c.b+.09)*step(abs(p.x),.075)*step(.0,p.z)*step(p.y,.95);'};// trousers and shirt; the jacket, gloves and boots are leather
-const WEAVE=id=>`uniform float wv;vec3 weave(vec3 c,vec3 p,vec3 n){vec2 q=vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y)/.0021;float e=length(fwidth(p))/.0021,k=wv*(1.-smoothstep(.16,.42,e));if(k<.01)return c;float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b)),tw=0.,dk=0.,wh=0.;${CLOTH[id]}
-float t=.62*sin(6.2832*(q.x+q.y))+.38*sin(6.2832*(q.x-q.y)*.5)*sin(6.2832*(q.x+q.y)),l=.5*(sin(6.2832*q.x)+sin(6.2832*q.y));return c*(1.+k*(tw*.13*t+wh*.022*l))+k*dk*.020*t;}`;
 // faces.js in this game's light: the glint and the hair answer to the sun, and skin glows a little where the sun leaves it and where it shines through from behind
 const LIVE='uniform float bk,mo;'+FXG+`vec3 live3(vec3 c,vec3 p,vec3 N,vec3 w,out float k,out vec3 e){e=vec3(0.);k=skinM(c);c=lips(c,p);if(p.y>1.){vec3 V=normalize(cam-w),H=normalize(V+normalize(sd+V*.55+vec3(0.,.35,0.))),r=normalize(cross(vec3(0.,1.,0.),V));float h=hairM(c,p);k*=1.-h;float s=pw>4.5?.6:.35+.65*shadow(w+N*.05,.0012);e=(c*c*1.9+.03)*hairS(c,p,N,H)*h*1.25*s*(pw>.5&&pw<4.5?vec3(1.):vec3(1.25,.95,.75));c=eyes(c,p,H,r,cross(V,r));}return c;}
 vec3 skin3(vec3 o,vec3 c,vec3 N,vec3 w,float k){float nl=dot(N,sd),g=exp(-pow((nl-.03)*4.2,2.)),b=pow(max(dot(normalize(w-cam),sd),0.),2.)*pow(1.-min(abs(dot(N,normalize(cam-w))),1.),1.6);return o+c.r*c.r*vec3(.24,.055,.022)*k*(g*(.35+.65*shadow(w+N*.05,.0012))+b*1.4);}
@@ -861,7 +861,7 @@ gl_FragColor=vec4(c,1.);}`}),o=new T.Mesh(new T.IcosahedronGeometry(1,4),m);o.fr
  W.lamps=halo;HG=g0;return{W,HG:H,COL}}
 return{n:2,br:0,prints:.9,build,field:fieldM,path:PT_,sun:V3(-.42,.72,.55).normalize(),sun2:V3(0,1,0),best:'_market',light:LT,dust:[.42,.48,.60],text:'A street of stalls at the bottom of a crack in the ice. The traders are hiding. The raiders are shopping.',
  wall:(x,y,z)=>y<6&&fieldM(x,z)>1.15,step(){GU.vh.value=RT.height;const c=CAM.position;for(const[o,s]of this.w.W.lod)o.visible=(s.center.distanceTo(c)-s.radius<(PHONE?18:34))==(o.userData.k==1)},
- z:[{w:[[['skit',3]],[['troo',2],['skit',2]]],say:[['Saffi','You\'re in the night market. The traders have all gone under their counters.'],['Saffi','Raiders are helping themselves. Go and explain how paying works.']]},
+ z:[{w:[[['skit',3]],[['troo',2],['skit',2]]],say:[['Saffi','You\'re in the night market. The traders have all gone under their counters.'],['Saffi','Raiders are helping themselves. Go and explain how paying works.'],['Moss','','','If you see a kettle, don\'t shoot near it.']]},
  {w:[[['skit',3],['kite',1]]]},
  {w:[[['troo',3],['skit',2]],[['bulk',1],['kite',3]]],say:[['Finch','Big square ahead. Plenty to hide behind, and most of it is soup.']]},
  {w:[[['troo',2],['skit',3]]]},
@@ -1597,7 +1597,7 @@ function choirStep(dt){
  for(const b of BOTS)if(b.bs)b.bs=Math.max(0,b.bs-dt);
  // woken wrecks only stand while there's a cantor to hold them up
  if(!V.some(b=>b.ty=='cca'))for(const b of[...BOTS])if(b.ty=='ctu'&&!b.dead&&(b.fa=(b.fa||0)+dt)>.5+b.id%3*.25)killBot(b,{id:'cantor'});
- if(!V.length){if(CS.k)songEnd(1);CS.cd=1.5;return}if(!CS.met){CS.met=1;say('Saffi','That singing is the Salvage Choir. They think dead ships should stay dead, and you\'ve been making a racket.');say('Finch','Listen to the tune. It tells you what\'s coming.')}
+ if(!V.length){if(CS.k)songEnd(1);CS.cd=1.5;return}if(!CS.met){CS.met=1;say('Saffi',ONE?'That singing is the Salvage Choir. They\'re here for Iko\'s gun, and you\'ve been making a racket.':'That singing is the Salvage Choir. They think dead ships should stay dead, and you\'ve been making a racket.');say('Finch','Listen to the tune. It tells you what\'s coming.')}
  if(G.st!='play')return;const S=SONGS[CS.k];
  if(!S){CS.cd-=dt;if(CS.cd<0&&can.length){const L=['rise','fall'],ld=can.reduce((a,b)=>b.d.v>a.d.v?b:a);if(ld.d.v>2&&CS.n>1)L.push('toll');if(ld.d.v==4&&CS.n>0&&BOTS.filter(b=>b.ty=='ctu').length<2&&huskNear())L.push('wake','wake');const c=CS.n<2?[L[CS.n]]:L.filter(k=>k!=CS.last);CS.lead=ld;songStart(c[Math.random()*c.length|0])}return}
  CS.t+=dt;CS.nt=(CS.nt||0)+dt;const ld=CS.lead;
@@ -2095,7 +2095,7 @@ const G={st:'menu',t:0,ts:1,tsT:1,slowT:0,zone:0,wave:0,zst:0,act:false,time:0,s
 const DM=()=>[.45,.8,1.25][SV.diff],HCOL={barty:[1.3,.85,.35],moss:[.45,1.25,.70],teo:[1.35,.68,.22]};
 const ROCK=[];let WD;
 // what each stop has waiting
-let Z=[{w:[[['skit',4]],[['troo',2],['skit',3]]],say:[['Saffi','You\'re down. This is Long Dusk. The sun hasn\'t moved here in billions of years, so nobody\'s late.'],['Saffi','Raiders are stripping the brine flats. Go and be rude to them.']]},
+let Z=[{w:[[['skit',4]],[['troo',2],['skit',3]]],say:[['Saffi','You\'re down. This is Long Dusk. The sun hasn\'t moved here in billions of years, so nobody\'s late.'],['Saffi','Raiders are stripping the brine flats. Go and be rude to them.','','The raiders got to our freighter first. Go and be rude to them.']]},
  {w:[[['kite',3]]]},
  {w:[[['kite',2],['troo',3]],[['bulk',1],['skit',5]]],say:[['Saffi','Those are baskers. They\'re only sunbathing. Loud noises scare them, and they run away from wherever the noise was.'],['Finch','Bigger one coming. Knock its plates off, or get round the back.']]},
  {w:[[['skit',5],['kite',1]]]},
@@ -2228,7 +2228,7 @@ function bossStep(b,dt,D,ta){b.y=damp(b.y,Math.max(-.2,hgt(b.x,b.z)),4,dt);b.cf=
  b.gt=(b.gt||0)+dt*(Math.hypot(b.vx,b.vz)>.25?1:.0);b.legs.forEach((L,i)=>{if(L.hold)return;L.t.set(L.x,0,L.z).applyAxisAngle(V3(0,1,0),b.yaw).add(V3(b.x+b.vx*.35,0,b.z+b.vz*.35));if(L.u>=1){const g=Math.floor((b.gt/.55)%2);if(Math.hypot(L.f.x-L.t.x,L.f.z-L.t.z)>(((i+(i>>1))%2)==g?.7:2.2)){L.u=0;L.o=L.f.clone()}else L.f.y=hgt(L.f.x,L.f.z)}else{L.u=Math.min(1,L.u+dt/.42);L.f.lerpVectors(L.o,L.t,sm(0,1,L.u));L.f.y=hgt(L.f.x,L.f.z)+1.1*Math.sin(Math.PI*L.u);if(L.u>=1){if(rip(L.f.x,L.f.z,1.1))FXs.splash(L.f.x,0,L.f.z,10);else FXs.dust(L.f.x,L.f.y,L.f.z,3,2);SN.at(L.f).land();G.shake=Math.max(G.shake,.10)}}})}
 // ---- how it unfolds ----
 function drop(ty,z,dl=0){if(PLACE.vent){const[x,q,h]=PLACE.vent(G.zone),b=spawn(ty,x,q,{dl,pods:0,pod:0,hi:h});b.yaw=Math.atan2(P.p.x-x,P.p.z-q);b.fy=h;return b}let x,q,k=0;const R_=ty=='boss'?0:Math.min(z[2]-3,24);do{const a=rnd(TAU),d=R_*Math.sqrt(rnd(.12,1));x=z[0]+Math.cos(a)*d;q=z[1]+Math.sin(a)*d;k++}while(k<60&&(field(x,q)>-2||Math.hypot(x-P.p.x,q-P.p.z)<7||COL.some(c=>Math.hypot(c.x-x,c.z-q)<c.r+1.3)));if(ty=='boss'){x=z[0]+4;q=z[1]-12}const b=spawn(ty,x,q,{dl});b.yaw=Math.atan2(P.p.x-x,P.p.z-q);b.fy=ty=='boss'?60:30;return b}
-function stepFlow(dt){if(G.st!='play')return;VO.step(dt);G.time+=dt;if(!G.act&&G.zst==0&&G.zone<Z.length){const z=PATH[G.zone];if(PLACE.begin?PLACE.begin(G.zone):Math.hypot(P.p.x-z[0],P.p.z-z[1])<z[2]*(z[2]>15?.86:1.15)){G.act=true;G.zst=1;G.wave=0;G.wt=G.zone?.5:3.2;if(Z[G.zone].say)for(const[w,t,o]of Z[G.zone].say)if(w!=HERO[P.id].n)say(w,t);else if(o)say(w,o);if(z[2]>15&&G.zone){G.cp=G.zone;banner('Checkpoint')}}}
+function stepFlow(dt){if(G.st!='play')return;VO.step(dt);G.time+=dt;if(!G.act&&G.zst==0&&G.zone<Z.length){const z=PATH[G.zone];if(PLACE.begin?PLACE.begin(G.zone):Math.hypot(P.p.x-z[0],P.p.z-z[1])<z[2]*(z[2]>15?.86:1.15)){G.act=true;G.zst=1;G.wave=0;G.wt=G.zone?.5:3.2;if(Z[G.zone].say)for(const[w,t,o,j]of Z[G.zone].say)/* o: what you hear if that's who you are. j: what they say when it's a job in Broken Moon's story */if(w!=HERO[P.id].n)say(w,ONE&&j||t);else if(o)say(w,o);if(z[2]>15&&G.zone){G.cp=G.zone;banner('Checkpoint')}}}
  if(G.act){G.wt-=dt;if(!BOTS.length&&G.wt<0&&!G.end){const W_=Z[G.zone].w;if(G.wave<W_.length){let k=0;for(const[t,n]of W_[G.wave])for(let i=0;i<n;i++)drop(t,PATH[G.zone],k++*.22);G.wave++;G.wt=1.2;if(G.wave==1){G.hint_('go');VO.say('oh',.6,.5)}}else{G.act=false;G.zone++;G.zst=0;G.arr=1;VO.say(P.hp<P.mx*.45?'sigh':'hmm',.7,1.1);if(G.zone<Z.length)banner('Clear. Keep going');else if(!G.end){G.end=3;banner('All clear')}P.hp=Math.min(P.mx,P.hp+P.mx*.25);P.cp=P.p.clone()}}}
  SN.heat_(G.act&&BOTS.length?(Z[G.zone].boss?1:cl(.45+BOTS.length*.07+ST.r*.07,0,1)*(CS.k&&!CS.ph?.12:BOTS.some(b=>b.d.ch)?.5:1)):.10,G.act&&Z[Math.min(G.zone,6)].boss);
  if(ST.hold>0)ST.hold-=dt;else ST.v=Math.max(0,ST.v-dt*(26+ST.r*16));for(const k in ST.c){ST.c[k]-=dt*.34;if(ST.c[k]<=0)delete ST.c[k]}let r=0;while(r<5&&ST.v>=RT_[r+1])r++;ST.r=r;
