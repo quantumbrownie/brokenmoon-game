@@ -843,12 +843,40 @@ const shotsAndFaces = async page => {
     g.start(1); if (g.SCR.length) out.push('marks last into the next mission');
     L.marks = L.glow = 0; fire(); if (g.SCR.length) out.push('the marks switch does nothing'); if (g.GLW.L.length) out.push('the light switch does nothing'); L.marks = L.glow = 1;
     g.home('home'); for (let i = 0; i < 5; i++) g.step(1 / 30); g.walkOn();
-    const folk = () => g.FOLK.filter(q => q.g3 && q.on);
+    const folk = () => g.FOLK.filter(q => q.g3 && q.on && !g.ROUGH[q.id]);
     for (let i = 0; i < 240 && folk().length < 5; i++) await new Promise(r => setTimeout(r, 100));
     const eyes = q => q.g3.children.map(m => m.material && m.material.uniforms).find(u => u && u.bk), shut = {};
     for (let i = 0; i < 400; i++) { g.step(1 / 30); for (const q of folk()) shut[q.id] = Math.max(shut[q.id] || 0, eyes(q).bk.value); }
     for (const q of folk()) { if (!(shut[q.id] > .5)) out.push(q.id + ' never blinks'); if (!eyes(q).fx || !eyes(q).fx.value) out.push(q.id + ' has no line in EYES (tp/src/faces.js)'); }
     return folk().length < 5 ? out.concat('only ' + folk().length + ' of the crew came') : out;
+  });
+  want(!bad.length, bad.join(', '));
+};
+
+// the crew page shows everybody who has a model as that model, puts them back where they stood, and keeps the painting for the rest. No flat picture stands in at a stall while a model loads, only when it can't
+const crewStage = async page => {
+  await shipReady(page);
+  await page.route('**/odell3d.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' })); // his model won't load
+  const bad = await page.evaluate(async () => {
+    const out = [], g = __g, wait = ms => new Promise(r => setTimeout(r, ms)), has = Object.keys(g.CREW3);
+    g.SAVE.pilot = 'barty'; g.home('home'); for (let i = 0; i < 5; i++) g.step(1 / 30); g.walkOn();
+    const flat = () => g.FOLK.filter(q => q.p && q.p.visible).map(q => q.id);
+    if (flat().some(id => has.includes(id))) out.push('flat pictures stand in while models load: ' + flat());
+    if (g.FOLK.some(q => q.p && !has.includes(q.id) && !q.p.visible)) out.push('somebody with no model has no picture');
+    for (let i = 0; i < 240 && g.FOLK.filter(q => q.g3).length < has.length - 1; i++) { await wait(100); g.step(1 / 30); }
+    if (!flat().includes('odell')) out.push('nobody stands in for a model that would not load');
+    const where = () => JSON.stringify(Object.entries(g.C3G).map(([k, m]) => [k, m.parent && m.parent.uuid, m.visible, m.position.toArray()]));
+    const pick = id => [...document.querySelectorAll('.faces button')][g.PIL.ids.indexOf(id)].click(), three = () => document.getElementById('hm').classList.contains('in3');
+    const say = t => [...document.querySelectorAll('.cr .row button')].find(b => b.textContent === t);
+    g.page('crew'); const before = where();
+    for (const id of g.PIL.ids) {
+      pick(id); if (three() !== (has.includes(id) && !g.ROUGH[id] && id !== 'odell')) out.push(id + (three() ? ' has no model to show' : ' is still a painting')); if (!three()) { g.crewPage(.1); continue; }
+      for (let i = 0; i < 100 && g.STG.k < 1; i++) { g.crewPage(.1); if (g.STG.k < 1) await wait(50); } if (g.STG.k < 1) out.push(id + ' never turned up on the crew page');
+    }
+    if (where() !== before) out.push('the crew page moved somebody');
+    pick('jun'); say('See the painting').click(); if (three()) out.push('the painting button does nothing'); say('Earlier look').click(); if (three() || !g.SAVE.jun0) out.push('older looks are lost');
+    say('See the model').click(); if (!three() || g.SAVE.jun0) out.push('no way back to the model');
+    g.page(g.WALK ? 'walk' : 'home'); if (g.STG.r) out.push('the crew page keeps its picture in memory'); return out;
   });
   want(!bad.length, bad.join(', '));
 };
@@ -1113,6 +1141,9 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Broken Moon: test tools and pictures', 'bm', testTools],
     ['Hangar: everything unlocked', 'sh/out', hangarOpen],
     ['Broken Moon: home, pages and crew', 'bm', homeAndCrew],
+    ['Broken Moon: the crew page in 3D', 'bm', crewStage],
+    ['Hangar: the crew page in 3D', 'sh/out', crewStage],
+    ['Broken Moon: the crew page in 3D, with WebGPU', 'bm', crewStage, WEBGPU],
     ['Broken Moon: Long Dusk scores', 'bm', hubScores],
     ['Hangar: home, pages and crew', 'sh/out', homeAndCrew],
     ['Hangar: moving house', 'sh/out', moving],
