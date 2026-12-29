@@ -78,6 +78,8 @@ The Longer Haul (`tp/src/haul.js`) is a place made of rooms. Rooms (`RM`), doors
 
 How hard the jobs are climbs through each chapter. In space it's each mission's `lv` (how hard raiders hit) and `r` (who comes, wave by wave) in `sh/missions.js` and `sh/story.js`; on foot it's `hard` in `tp/src/places.js`. If you move a job in `WAY`, look at these too.
 
+The star map draws the wormhole as a bent line between the two places marked `mouth` in `PLACES` (`sh/home.js`). It shows once the wormhole jobs are open (`wormOpen` in `sh/worm.js`).
+
 Build both games with `bash sm/mk.sh`. Make changes in the source, never in the built pages (`sh/out/index.html`, and `index.html`, `src.html`, `gal.html` and `game.js` in `bm/`): the next build replaces them. The scripts expect the folders under `/home/claude`; `check/check.sh` links them there.
 
 Before anything goes live, run `bash check/check.sh`. It rebuilds every game, fails if the built pages didn't match the source, then plays each game and checks saving. It also runs on every pull request, in five parts side by side (`check/check.sh near`, `far`, `webgpu`, `games` and `looks`). To run one test: `node check/play.js "long dusk"`.
