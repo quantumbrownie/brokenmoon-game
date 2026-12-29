@@ -1,0 +1,7 @@
+{
+  "name": "check",
+  "private": true,
+  "description": "Opens every game and plays a little of it",
+  "scripts": { "check": "bash check.sh" },
+  "dependencies": { "three": "0.147.0" }
+}

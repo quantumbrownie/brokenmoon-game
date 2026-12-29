@@ -1,0 +1,24 @@
+// ---------------- the look of each place: film colour, soft patches under things that stand on the floor, and soft shadows on the ship you look at ----------------
+// each switch can be turned off on its own, to compare
+const LOOK={colour:1,contact:1,soft:1,light:1,mirror:1,steps:1,change:1,rocks:1,glow:1,marks:1,faces:1};
+// film colour. Darks are multiplied by the first colour and lights by the second; then how strong colours are, and how much contrast there is
+const FILM={plain:[[1,1,1],[1,1,1],1,0],
+ moon:[[.84,.95,1.16],[1.05,1.0,.93],1.02,.05],prox:[[1.10,.84,.96],[1.06,.97,.92],1.05,.06],j14:[[.96,.92,1.12],[1.07,1.0,.88],.98,.04],hd18:[[.78,.94,1.20],[.98,1.02,1.04],1.06,.07],fault:[[.84,1.02,1.08],[1.08,.98,.90],1.06,.05],slag:[[1.12,.86,.88],[1.08,1.0,.84],1.04,.06],w12:[[1.02,.84,1.16],[1.08,.98,.88],1.05,.06],
+ ships:[[.94,.98,1.07],[1.02,1.0,.97],1.01,.03],bay:[[.82,1.0,1.13],[1.09,1.0,.88],1.06,.05],ring:[[.94,.88,1.20],[.98,1.02,1.03],1.08,.05],street:[[.90,.95,1.14],[1.08,1.01,.90],1.10,.05],night:[[.80,.92,1.24],[1.06,.99,.92],1.04,.05],mant:[[1.0,.96,.92],[1.05,1.0,.92],1.05,.05],inside:[[.92,.98,1.08],[1.06,1.0,.92],1.04,.03]};
+const filmAt=()=>!LOOK.colour?'plain':GIN?'inside':G.mode=='home'?isRing()?'ring':isTown()?TDAY_>.5?'street':'night':isMant()?'mant':'bay':G.mode=='hang'||G.mode=='title'?'ships':FILM[EN.id]?EN.id:'moon';
+let FILMK='';function film(){const u=finM.uniforms,k=filmAt(),f=FILM[k],a=!FILMK||fc<3?1:.05;// one place turns into the next over about a second
+ for(const[q,i]of[['fd',0],['fl',1]]){const v=u[q].value;v.set(v.x+(f[i][0]-v.x)*a,v.y+(f[i][1]-v.y)*a,v.z+(f[i][2]-v.z)*a)}const v=u.fs.value;v.set(v.x+(f[2]-v.x)*a,v.y+(f[3]-v.y)*a);FILMK=k;CSM.visible=!!LOOK.contact;TRI.value=LOOK.steps?.55:0}
+// soft dark patches where something stands on the floor: a rounded box w by d that fades out over f
+const CSM=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,vertexShader:'attribute vec4 q;varying vec4 v;varying vec2 e;attribute vec2 h;void main(){v=q;e=h;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec4 v;varying vec2 e;void main(){float d=length(max(abs(v.xy)-e+v.z*.35,0.))/v.z;float a=1.-min(d,1.);gl_FragColor=vec4(0.,0.,0.,a*a*(3.-2.*a)*v.w);}'});
+// L: [x, z, width, depth, fade, strength, turn, y]. to(x,y,z) says where a spot on the floor really is, for the places that are bent round
+function patches(L,to){const P=[],Q=[],H=[],X=[];for(const[x,z,w,d,f,k,r=0,y=.035]of L){const c=Math.cos(r),s=Math.sin(r),hx=w/2+f*.65,hz=d/2+f*.65,n=to?Math.max(1,Math.ceil(hx*2/2.5)):1,b=P.length/3;for(let i=0;i<=n;i++)for(const j of[-1,1]){const u=-hx+2*hx*i/n,v=j*hz,p=[x+u*c+v*s,y,z-u*s+v*c];const o=to?to(...p):null;P.push(...(o?[o.x,o.y,o.z]:p));Q.push(u,v,f,k);H.push(w/2,d/2)}for(let i=0;i<n;i++){const a=b+i*2;X.push(a,a+1,a+2,a+2,a+1,a+3)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('q',new T.Float32BufferAttribute(Q,4));g.setAttribute('h',new T.Float32BufferAttribute(H,2));g.setIndex(X);const m=new T.Mesh(g,CSM);m.frustumCulled=false;m.renderOrder=1;m.layers.set(1);return m}
+// what stands on the floor of the place you live in. Stalls: the counter, the back wall, and the dim space between them
+const STP=[[0,.55,3.5,1.2,1.1,.88],[0,-.9,3.8,.4,1.0,.7],[0,0,3.4,1.9,.7,.34]],onStreet=()=>isTown()||isRing();
+function stallPatches(ms){const by=[[],[]];for(const[,m,dk]of ms){const e=m.elements,a=Math.atan2(e[8],e[0]);for(const[x,z,w,d,f,k]of STP)by[onStreet()&&!dk?1:0].push([e[0]*x+e[8]*z+e[12],e[2]*x+e[10]*z+e[14],w,d,f,k,a,onStreet()&&!dk?.035:e[13]+.035])}if(by[0].length)WG.add(patches(by[0]));if(by[1].length)WG.wi.add(patches(by[1],(x,y,z)=>tpos(x,y,z)));
+ for(const q of FOLK)if(!q.st){const o=q.cs=patches([[0,0,.3,.24,.8,.9,0,0]]);(onStreet()&&!q.dk?WG.wi:WG).add(o)}}
+// anyone who isn't at a stall may stroll, so their patch goes with them
+function patchStep(){myPatch();homeLight();townLight();mirror();if(!WG)return;for(const q of FOLK){const o=q.cs;if(!o)continue;o.visible=!!q.on;if(onStreet()&&!q.dk){tpos(q.x,.04,q.z,o.position);o.rotation.z=q.x/mR()}else o.position.set(q.x,(isMant()?mantFoot(q.x,q.z,0)??0:0)+WKF+.04,q.z)}}
+// parked ships hang a little above their pads: one wide soft patch each, the size of the hull
+function shipPatch(g,x,z,r,y){g.computeBoundingBox();const b=g.boundingBox,w=b.max.x-b.min.x,d=b.max.z-b.min.z;return[x,z,w*.34,d*.5,Math.min(w,d)*.32,.6,r,y+.04]}
+let MYP=null;function myPatch(){const k=G.mode=='home'&&BAYG&&!G.go&&!lsPad()?SID+SAVE.rook:'';if(MYP&&MYP.k!=k){MYP.parent&&MYP.parent.remove(MYP);MYP.geometry.dispose();MYP=null}if(!k||MYP)return;const tn=isTown();MYP=patches([shipPatch(FLEET.make(SID,COL||ST.c).g,0,0,0,tn?0:WKF)],tn&&tpos);MYP.k=k;BAYG.add(MYP)}

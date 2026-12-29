@@ -1,0 +1,16 @@
+// ---- Barty about the place: he strolls, poses, practises, and turns to talk to you
+const BLV={g:null,rg:null,act:null,sw:null,U:null,st:'home',t:4,to:null,tk:0,met:0};
+function blPlace(q){const g=q.g3,h=g.parent;if(!h)return;if((isTown()||isRing())&&!q.dk&&h!=WG){tpos(q.x,.02,q.z,h.position);h.rotation.z=q.x/mR()}else g.position.set(q.x,WKF+.02,q.z);q.sx=q.x;q.sz=q.z;for(const s of WSP||[])if(s.q==q){s.x=q.x;s.z=q.z}}
+function blPath(q,x,z){const f0=isRing()&&!q.dk?0:WKF,o=q.on,D=WALK&&WALK.dk,dx=x-q.x,dz=z-q.z,l=Math.hypot(dx,dz),n=Math.ceil(l/.35);let ok=1;q.on=0;if(WALK)WALK.dk=q.dk||0;for(let i=1;i<=n&&ok;i++){const a=i/n*l,ux=dx/l,uz=dz/l;for(const s of[-.5,0,.5]){const f=foot(q.x+ux*a+uz*s,q.z+uz*a-ux*s,f0);if(f==null||Math.abs(f-f0)>.1){ok=0;break}}}if(ok)for(const[a,b]of[[.8,0],[-.8,0],[0,.8],[0,-.8]])if(foot(x+a,z+b,f0)==null)ok=0;q.on=o;if(WALK)WALK.dk=D;if(ok&&WALK){const w=Math.hypot(curved()?mwrap(WALK.x-x):WALK.x-x,WALK.z-z);if(w<2.6)ok=0}return ok}
+function blStep(dt){const B=BLV,q=FOLK.find(q=>q.id=='barty');if(!B.g||!q||q.g3!=B.g||!q.on||!WALK)return;const W=WALK,s=B.act.s,same=!isRing()||(q.dk||0)==(W.dk||0);if(q.hx==null){q.hx=q.x;q.hz=q.z}
+ const X=curved()?mwrap(W.x-q.x):W.x-q.x,Z=W.z-q.z,far=same?Math.hypot(X,Z):99,near=far<(B.nr?5.2:4.2);let face=null;B.nr=near;B.t-=dt;B.tk=Math.max(0,B.tk-dt);B.fn=Math.max(0,(B.fn||0)-dt);
+ if(B.fn>0){if(s.m!='guard'){B.act.go('guard');B.fa=far<9?Math.atan2(X,Z)+1.35:null}face=B.fa;s.look=null}
+ else if(near){face=Math.atan2(X,Z);B.to=null;if(B.st!='you'){B.st='you';B.met++;if(B.met==1||B.met%4==0)B.act.go('bow')}
+  if(s.m!='bow'){const m=B.tk>0?'talk':far<2.9?'pose':'stand';if(s.m!=m&&!(s.m=='talk'&&B.tk>-.1&&s.t<.8))B.act.go(m)}}
+ else{if(B.st=='you'){B.st='own';B.t=2.5+Math.random()*3;if(s.m!='bow')B.act.go('stand')}
+  if(!B.to&&B.t<0&&far<45){const r=Math.random();if(r<.62&&!calm){for(let i=0;i<14;i++){const a=Math.random()*TAU,d=1.8+Math.random()*3.4,x=Math.hypot(q.x-q.hx,q.z-q.hz)>3?q.hx:q.hx+Math.cos(a)*d,z=x==q.hx?q.hz:q.hz+Math.sin(a)*d*.8;if(Math.hypot(x-q.x,z-q.z)>1.5&&blPath(q,x,z)){B.to=[x,z];break}}if(!B.to)B.t=2}else if(r<.80&&!calm){B.fn=5.2;B.t=7;s.t=0}else{B.act.go(s.m=='pose'?'stand':'pose');B.t=5+Math.random()*5}}
+  if(B.to){const dx=B.to[0]-q.x,dz=B.to[1]-q.z,l=Math.hypot(dx,dz);face=Math.atan2(dx,dz);let d=face-B.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));const pw=curved()?mwrap(W.x-q.x):W.x-q.x;if(l<.12){B.to=null;B.t=3+Math.random()*5;B.act.go(Math.random()<.5?'pose':'stand')}
+   else if(Math.abs(d)<.5||s.m=='walk'){if(s.m!='walk')B.act.go('walk');const sc=B.g.scale.x,v=.40/.61*.95*sc*clamp((s.t-.05)/.4,0,1)*Math.max(.2,Math.cos(d)),k=Math.min(l,v*dt)/l;q.x+=dx*k;q.z+=dz*k;blPlace(q)}}}
+ if(face!=null){let d=face-B.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));const mx=(s.m=='walk'?3.6:2.6)*dt,k=d*(1-Math.exp(-dt*(s.m=='walk'?5:3.2)));B.g.rotation.y+=clamp(k,-mx,mx)}
+ {let d=Math.atan2(X,Z)-B.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));s.look=far<8&&Math.abs(d)<1.9&&s.m!='guard'?[d,clamp((1.02*B.g.scale.x-WKE)/Math.max(1.2,far),-.35,.35)]:[0,0];if(FACEON.value&&s.m!='guard'&&s.m!='walk')glance(B,q,far,s,B.g.rotation.y,dt)}
+ const p=B.act.step(dt);if(calm){p.ry*=1}B.rg.solve(p,dt,p.vel||0);B.sw.put(p.swd||0);B.U.bk.value=p.blink||0;B.U.mo.value=p.mouth||0}

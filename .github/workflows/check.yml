@@ -1,0 +1,28 @@
+name: Check the games
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [near, far, webgpu, games, walks, looks]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude
+          cd check && npm ci && npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Rebuild, open and play every game
+        run: bash check/check.sh ${{ matrix.part }}
