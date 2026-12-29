@@ -98,13 +98,15 @@ One place turns into the next behind a slash of ink, in `sh/change.js`. It follo
 
 An effect that first shows in the middle of a fight must be on the list in `sh/ready.js`, or the game stutters the first time it is drawn. The check fails if one is missing.
 
-Rocks out of view are left out of each picture by `sh/rocks.js`. A new lot of rocks joins in by being in `AST` or `ICE`. `LOOK.rocks` turns it off, to compare.
+Rocks out of view are left out of each picture by `sh/rocks.js`. A new lot of rocks joins in by being in `AST`, `ICE` or `BLT`. `LOOK.rocks` turns it off, to compare.
 
 Shots, guns, hits, missiles and explosions share the four lamps every hull and rock already answers to (`sh/marks.js`, `glowAdd`), and shots leave scorch marks (`scorch`), boxes laid over the picture's depth, so they fit any shape. Long Dusk has its own in `tp/src/marks.js`: up to six lights added in `haze()`, scorch marks, and footprints where a place has `prints` above 0. `LOOK.glow` and `LOOK.marks`, or `FXO.glow` and `FXO.marks` in Long Dusk, turn them off.
 
 Faces (blinks, the glint and depth in the eyes, glow on skin, shine in hair) are in `tp/src/faces.js` for all three games. A new or changed head needs its line in `EYES` measured again: `node tp/face/measure.js` draws the pictures to read it from. `FACEON.value` (`LOOK.faces`) turns it off.
 
-The light in the seven hangar homes and on Long Street is worked out once and kept in `sh/out/light_<home>.js`, one file each, loaded when you move in and let go when you leave. `sh/homelight.js` and `sh/townlight.js` look it up. `LOOK.light` in `sh/look.js` turns it off, to compare.
+The four stars on the way to the Last Orders (Ran, Spares, Boomerang and Vega) each have a sky of their own. `LKS` in `sh/skies.js` holds their settings and what stands in space there; the sky itself is drawn in `sh/atstar.js`. The same settings are used for the mission and for the Rookery parked there.
+
+The light in the four hangar homes and on Long Street is worked out once and kept in `sh/out/light_<home>.js`, one file each, loaded when you move in and let go when you leave. `sh/homelight.js` and `sh/townlight.js` look it up. `LOOK.light` in `sh/look.js` turns it off, to compare.
 
 After changing the shape of a hangar or the street, work it out again (about 90 seconds a hangar and a minute for the street on four cores; needs `pip install numpy pillow embreex`), then run `bash sm/mk.sh`:
 

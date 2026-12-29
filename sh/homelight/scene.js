@@ -1,6 +1,6 @@
 // Writes every triangle of the homes you live in, for light.py and town.py: node sh/homelight/scene.js <out folder>
 const fs=require('fs'),path=require('path'),http=require('http'),R=path.join(__dirname,'../..'),{chromium}=require('playwright'),out=process.argv[2];
-const BAYS=['rookery','rookwheel','rooktower','rooknest','rookbay','rookcross','rookrock'],THREE=fs.readFileSync(R+'/check/node_modules/three/build/three.min.js');
+const BAYS=['rookery','rookwheel','rooknest','rookrock'],THREE=fs.readFileSync(R+'/check/node_modules/three/build/three.min.js');
 (async()=>{const srv=http.createServer((q,a)=>fs.readFile(path.join(R,'sh/out',q.url.split('?')[0].replace(/\/$/,'/index.html')),(e,b)=>{a.writeHead(e?404:200,{'content-type':/js$/.test(q.url)?'text/javascript':'text/html'});a.end(e?'':b)})).listen(0);await new Promise(r=>srv.once('listening',r));
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:320,height:180}});await p.route('**/fonts.g*/**',r=>r.abort());await p.route('**/three@0.147.0/**',r=>r.fulfill({body:THREE,contentType:'text/javascript'}));
  await p.addInitScript('window.__hold=1;window.LDGPU=false');await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForFunction(()=>!!window.__g);

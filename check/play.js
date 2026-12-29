@@ -270,10 +270,29 @@ const aboard = async page => {
   await page.evaluate(() => { for (const j of __g.WAY) (__g.SAVE.skip = __g.SAVE.skip || {})[j.n] = 1; __g.aboard('seat'); }); await inside(); await press('Fly again');
 };
 
+// the four stars on the way to the Last Orders each have a sky of their own, and what stands in it is let go on leaving
+const fourSkies = async page => {
+  const s = await page.evaluate(() => {
+    const g = __g, k = __sk, out = [], F = n => { for (let i = 0; i < n; i++) g.step(1 / 30); }, at = n => { g.start(g.MS.findIndex(m => m.n === n)); F(4); g.draw(); return { n, fx: k.fx.value.x, wrecks: k.wk ? k.wk.children.length : 0, belt: k.blt.some(m => m.visible), huts: g.G.pb.filter(o => o.rk).length }; };
+    for (const n of ['Second Class Post', 'Twenty Per Cent Off', 'Strictly Looking', 'An Affair of Honour', 'First contact']) out.push(at(n));
+    const go = n => out.find(o => o.n === n);
+    // the star at Boomerang grows as readings come in
+    at('Strictly Looking'); const a = g.EN.sr; for (const p of g.G.sp_.slice(0, 3)) p.got = 1; F(240); out.grew = g.EN.sr - a;
+    // no crate or wreck inside another
+    at('Twenty Per Cent Off'); const stuck = g.G.cr.filter(c => g.solid(c.p.x, c.p.y, c.p.z, 5)).length, hard = g.RKS.length; g.home('home');
+    return { ran: go('Second Class Post'), gj: go('Twenty Per Cent Off'), hd: go('Strictly Looking'), vega: go('An Affair of Honour'), moon: go('First contact'), grew: out.grew, stuck, hard };
+  });
+  const t = JSON.stringify(s);
+  want(s.ran.fx === 2 && s.ran.belt && s.ran.huts === 4 && !s.ran.wrecks, 'Ran is missing its belt or homes: ' + t);
+  want(s.gj.wrecks > 12 && !s.gj.belt && s.hard > 60 && !s.stuck, 'Spares is missing its dead ships, or a crate is stuck in one: ' + t);
+  want(s.hd.fx === 3 && s.grew > .05 && !s.hd.wrecks, 'the star at Boomerang does not grow: ' + t);
+  want(s.vega.fx === 1 && !s.vega.wrecks && !s.vega.belt && !s.moon.wrecks, 'Vega has no disc, or things were left behind: ' + t);
+};
+
 // the switch: a save from before there was an order keeps everything, and it works both ways
 const unlocking = async page => {
   await shipReady(page);
-  const old = { scrap: 77, up: {}, md: { 0: [1, 1, 0], 9: [1, 0, 0] }, pilot: 'finch', rook: 'rookgone', best: 4, last: 3, seen: 1, lo: { at: 2, md: { 0: [1, 0, 0], 1: [1, 1, 1] } } };
+  const old = { scrap: 77, up: {}, md: { 0: [1, 1, 0], 9: [1, 0, 0] }, pilot: 'finch', rook: 'rookbay', best: 4, last: 3, seen: 1, lo: { at: 2, md: { 0: [1, 0, 0], 1: [1, 1, 1] } } };
   await page.evaluate(s => { localStorage.brokenmoon2 = JSON.stringify(s); localStorage.fleetship = 'orrery'; }, old);
   await page.reload(); await shipReady(page);
   const look = () => page.evaluate(() => { __g.home('missions'); const B = [...document.querySelectorAll('#hm .ms')]; return { shut: B.filter(b => b.disabled).length, names: B.filter(b => !b.disabled).map(b => b.querySelector('b').textContent), twice: B.length - new Set(B.map(b => b.querySelector('b').textContent)).size, all: __g.SAVE.all, rook: __g.SAVE.rook, sid: __g.SID, scrap: __g.SAVE.scrap, pilot: __g.SAVE.pilot, ships: __g.FLEET.list.filter(s => __g.shipOpen(s.id)).length, n: __g.FLEET.list.length }; });
@@ -660,6 +679,7 @@ const shipGpu = async page => {
     await fade(0); await drawn('the ink going', 0); await wait(80); await drawn('the ink going', 0); __g.CHG.st = 0;
     window.__change = 0;
     __g.start(7); await drawn('a mission', 90);
+    for (const n of ['Second Class Post', 'Twenty Per Cent Off', 'Strictly Looking', 'An Affair of Honour']) { __g.start(__g.MS.findIndex(m => m.n === n)); await drawn('the sky over ' + n, 8); }
     __g.start(0); await drawn('rocks', 30); await drawn('rocks again', 30);
     { const m = __g.me, P = { x: m.x, y: m.y, z: m.z }; __g.scorch(m.x, m.y, m.z, 0, -1, 0, 1, 6, m); __g.shoot(m, 0, 0, -1, 1); await drawn('shots and scorch marks', 3); }
     __g.home('home'); await drawn('home', 5);
@@ -1001,6 +1021,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Hangar: sharpness follows speed', 'sh/out', pacing],
     ['Hangar: nothing stops a flight to get ready', 'sh/out', noStops, { width: 160, height: 100 }],
     ['Hangar: shots, marks and faces', 'sh/out', shotsAndFaces, { width: 160, height: 100 }],
+    ['Hangar: four skies', 'sh/out', fourSkies, { width: 160, height: 100 }],
     ['Hangar: rocks out of view', 'sh/out', rockLists, { width: 160, height: 100 }],
     ['Hangar: Long Dusk scores', 'sh/out', hubScores],
     ...PLACES.map((p, i) => ['Long Dusk: ' + p, 'tp/out', dusk(p, ['barty', 'moss', 'teo'][i % 3])]),
@@ -1019,7 +1040,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
   ];
   const only = process.argv[2];
   // GitHub's machines are slow, so it runs these parts side by side. dusk is all of Long Dusk
-  const long = j => j[1] === 'tp/out', webgpu = j => long(j) && j[0].includes('WebGPU'), look = j => /moving house|sharpness|nothing stops|rocks out|marks and faces|swirls|with WebGPU/.test(j[0]), walk = j => /waking up|one menu|same buttons|pause menu|home, pages|you hear/.test(j[0]), far = j => /glass|storm|haul/.test(j[0]);
+  const long = j => j[1] === 'tp/out', webgpu = j => long(j) && j[0].includes('WebGPU'), look = j => /moving house|sharpness|nothing stops|rocks out|four skies|marks and faces|swirls|with WebGPU/.test(j[0]), walk = j => /waking up|one menu|same buttons|pause menu|home, pages|you hear/.test(j[0]), far = j => /glass|storm|haul/.test(j[0]);
   const part = {
     dusk: long,
     near: j => long(j) && !webgpu(j) && !far(j),

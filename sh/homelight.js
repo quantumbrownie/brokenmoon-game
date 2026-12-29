@@ -1,7 +1,7 @@
 // ---------------- stored light in the hangars you live in: worked out once by sh/homelight/light.py, looked up here ----------------
 // hE, hD: a grid of spots a metre apart, how much light passes each and which way it comes from. hF: the light on the floor. hP, hW: real worn paint, metal and concrete
 const HLU={hE:{value:null},hD:{value:null},hF:{value:null},hP:{value:null},hW:{value:null},hO:{value:v3()},hN:{value:v3(1,1,1)},hM:{value:v3(1,1,0)}},HLS={id:null,want:null};
-const BAYL=['rookery','rookwheel','rooktower','rooknest','rookbay','rookcross','rookrock'],hasLight=()=>!GIN&&BAYL.includes(SAVE.rook);
+const BAYL=['rookery','rookwheel','rooknest','rookrock'],hasLight=()=>!GIN&&BAYL.includes(SAVE.rook);
 let GLYP=null;const glyFile=()=>GLYP||(GLYP=shipFile('galleylight.js','GLY').catch(e=>{GLYP=null;throw e}));
 const STO_=`uniform highp sampler3D hE,hD;uniform sampler2D hF,hP,hW;uniform vec3 hO,hN,hM;
 float lean(vec3 D,vec3 n){float l=min(length(D),.95),q=.5+.5*dot(D,n)/max(l,1e-3),p=1.+2.*l,a=(1.-l)/(1.+l);return a+(1.-a)*(p+1.)*pow(max(q,0.),p);}

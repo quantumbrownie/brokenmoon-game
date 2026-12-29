@@ -1,0 +1,36 @@
+// ---------------- four stars on the way to the Last Orders, each with a sky of its own ----------------
+// A look goes by the star's name, so the mission there and the parked Rookery match. sun: which way the star is. br: brighter. sr: how wide it is, half across, in radians.
+// pl: where the big planet is and how wide, with its colours; pk: the same for the parked Rookery, so it's behind the ship. gw: how much it glows by itself. fx: what else is in the sky (1 a wide disc of dust, 2 a belt of stones all round, 3 a corona), then how strong. pc: more light bounced off the planet. fn: which way up the disc or belt lies
+const LKS={
+ 'Vega':{sun:[.30,.10,-.95],br:1.45,sr:.034,fx:[1,.58],fn:[.10,.96,.26]},
+ 'GJ 876':{sun:[.86,.24,-.44],pl:[-.42,-.36,-.83,.47],pk:[.16,-.20,-.95,.40],k:4,c:[[.34,.17,.13],[.62,.37,.27],[.88,.66,.50]],fx:[0,0],pc:2.4},
+ 'Ran':{sun:[.80,.24,-.55],pl:[-.52,-.20,-.83,.42],pk:[.14,-.16,-.95,.36],k:4,c:[[.30,.40,.52],[.60,.70,.76],[.94,.93,.88]],fx:[2,1],fn:[.16,.97,-.20]},
+ 'HD 80606':{sun:[.34,.13,-.93],sr:.135,pl:[-.62,-.26,-.74,.36],k:4,c:[[.10,.035,.04],[.36,.13,.09],[.78,.42,.24]],gw:.6,fx:[3,1]}};
+let LKA=null;const lkOf=a=>a&&LKS[a.n]||null;
+// the star swells as the planet swings in. s: half its width, in radians
+function lkSwell(s){const m=atMat();WLD.star.sr=m.uniforms.sr.value=s;ATU.cg.value=Math.min(1,Math.pow(.022/s,.62));if(ATP)ATP.material.uniforms.sr.value=s}
+// ---- the dead ships at Spares: halves of real ones, torn across, burnt and with the lights out
+MD.scrap=()=>{const k=new Kit(),C=['#4a4d52','#6a4630','#59606a','#38332f','#7a6a58'];sd_=41;for(let i=0;i<430;i++){const d=sdir(),R=sr(160,1500),s=.6+sr()**3*5,t=i%4;d.y*=.32;const p=d.multiplyScalar(R);k.B(s*(t?1.6:.25),s*(t==1?.12:.22),s*(t==2?.9:t?1.1:4.5),p.x,p.y,p.z,C[i%5],0,sr(6),sr(6),sr(6))}return k};
+const wkHalf=(id,cut,side)=>{const s=FLEET.list.find(q=>q.id==id),g=FLEET.make(id,s.c).g,P=g.attributes.position.array,N=g.attributes.normal.array,C=g.attributes.color.array,p=[],n=[],c=[],nz=(x,y,z)=>Math.sin(x*.11+y*.07)*Math.cos(y*.13-z*.05)+.6*Math.sin(z*.17+x*.05);let a=1e9,b=-1e9;
+ for(let i=0;i<P.length;i+=9){const x=(P[i]+P[i+3]+P[i+6])/3,y=(P[i+1]+P[i+4]+P[i+7])/3,z=(P[i+2]+P[i+5]+P[i+8])/3,e=(z-cut)*side-11*Math.sin(x*.16+y*.09)-7*Math.sin(y*.31-x*.23);if(e<0)continue;
+  const u=[0,1,2].map(k=>P[i+3+k]-P[i+k]),w=[0,1,2].map(k=>P[i+6+k]-P[i+k]);if(Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])<.8||nz(x,y,z)>1.22)continue;// the smallest bits have gone, and so have some plates
+  const bu=.30+.70*ss(0,45,e),ru=ss(.1,.9,nz(x*.7+9,y*.7,z*.7));for(let k=0;k<9;k+=3){const l=.3*C[i+k]+.59*C[i+k+1]+.11*C[i+k+2],q=(.08+.55*l)*bu;p.push(P[i+k],P[i+k+1],P[i+k+2]);n.push(N[i+k],N[i+k+1],N[i+k+2]);c.push(mix(q,.16*bu,ru),mix(q*.98,.068*bu,ru),mix(q*.97,.032*bu,ru));a=Math.min(a,P[i+k+2]);b=Math.max(b,P[i+k+2])}}
+ // turn it about its own middle, and note where it's solid
+ const m=(a+b)/2,S=new Map(),Q=30;for(let i=2;i<p.length;i+=3)p[i]-=m;for(let i=0;i<p.length;i+=9){const x=(p[i]+p[i+3]+p[i+6])/3,y=(p[i+1]+p[i+4]+p[i+7])/3,z=(p[i+2]+p[i+5]+p[i+8])/3,k=[x,y,z].map(v=>Math.round(v/Q));S.set(k.join(),k.map(v=>v*Q))}
+ const h=new T.BufferGeometry(),F=(q,k)=>new T.Float32BufferAttribute(q,k);h.setAttribute('position',F(p,3));h.setAttribute('normal',F(n,3));h.setAttribute('color',F(c,3));h.setAttribute('gl',F(new Float32Array(p.length/3),1));h.computeBoundingSphere();return{g:h,s:[...S.values()],q:Q*.62}};
+// which half, where, which way round, how big, and whether you can get near enough to hit it
+const WKL=[[0,[-330,50,-230],[.3,.5,.5],1.7,1],[1,[40,-110,-430],[-.25,.9,-.3],1.7,1],[2,[470,60,150],[.15,2.3,.9],1.5,1],[3,[360,170,-640],[.7,-.5,.2],1.6,1],[4,[-700,-30,520],[-.1,1.2,-1.2],1.5,1],[5,[-660,190,-760],[.5,2.7,.3],1.6,1],[2,[830,-90,-420],[1.2,.3,.4],1.7,1],[4,[-120,250,-960],[.2,1.9,-.5],1.7,1],[1,[640,260,700],[.4,-.6,1.1],1.4,1],
+ [5,[1500,240,-1500],[.4,.8,1.2],2.2],[0,[-1750,330,-1300],[-.3,2,.4],2.3],[3,[-900,-420,-2300],[.9,1.1,.2],2.4],[1,[2100,-260,500],[.2,.4,-.8],2.3],[4,[-2000,-160,900],[1,.2,.5],2.1],[2,[300,420,2500],[.1,1.6,.6],2.2],
+ [3,[-1350,1900,-250],[.5,.7,.3],1.5],[0,[620,1830,-560],[-.4,2.2,.5],1.5],[4,[-420,1240,-700],[.8,-.4,1],1.2]];
+let WKG=null;const wkOff=()=>{if(!WKG)return;SC.remove(WKG);for(const h of WKG.H)h.g.dispose();WKG.sc.geometry.dispose();WKG.mt.dispose();WKG=null};
+const wkOn=()=>{if(!WKG){WKG=new T.Group();WKG.mt=hull(0,.42);WKG.H=[['registry',6],['shackle',4],['highstreet',14]].flatMap(([i,c])=>[wkHalf(i,c,1),wkHalf(i,c,-1)]);for(const[i,p,r,s]of WKL){const m=new T.Mesh(WKG.H[i].g,WKG.mt);m.position.set(...p);m.rotation.set(...r);m.scale.setScalar(s);WKG.add(m)}WKG.sc=new T.Mesh(MD.scrap().done(),WKG.mt);WKG.sc.frustumCulled=false;WKG.add(WKG.sc);WKG.updateMatrixWorld(true);SC.add(WKG)}
+ const fl=!!WLD.star.fly;WKG.sc.visible=fl;if(fl)WKL.forEach((w,i)=>{if(!w[4])return;const h=WKG.H[w[0]],m=WKG.children[i];for(const q of h.s)RKS.push({p:v3(...q).applyMatrix4(m.matrixWorld),r:h.q*w[3]})})};
+// ---- Ran's belt: a sheet of small stones to fly through, lying the same way as the one in the sky
+const BLT=[];function beltOn(on){if(on&&!BLT.length){sd_=59;const O=new T.Object3D(),L=[0,1,2].map(()=>[]),q=new T.Quaternion().setFromUnitVectors(v3(0,1,0),v3(...LKS.Ran.fn).normalize());for(let i=0;i<2600;i++){const a=sr(TAU),R=Math.sqrt(sr())*2300,p=v3(Math.cos(a)*R,(sr()+sr()+sr()-1.5)*150,Math.sin(a)*R).applyQuaternion(q);L[i%3].push([p,.5+sr()**4*6])}
+  L.forEach((l,s)=>{const m=new T.InstancedMesh(RGS[s][1],AST[3].material,l.length);l.forEach(([p,r],i)=>{O.position.copy(p);O.rotation.set(sr(6),sr(6),sr(6));O.scale.setScalar(r);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.frustumCulled=false;SC.add(m);BLT.push(m)})}for(const m of BLT)m.visible=on}
+// somebody lives here: a hut on legs, with its lights on
+MD.hut=()=>{const k=new Kit(),W='#ffcf7a';k.C(9,9,1.2,0,0,0,'#4a4d52',0,20,0).B(11,6.5,8,0,3.8,0,'#8a5a3a').B(12.5,.9,9.5,0,7.5,0,'#3a2a22').C(4.2,4.2,8,8.5,3.6,0,'#b9b6ac',0,18,0).S(4.2,8.5,7.6,0,'#5b7f95',0,[1,.6,1],16);for(const m of[-1,1]){for(const x of[-3,1.6])k.B(2.4,2.4,.4,x,4.4,m*4.1,W,2.8).B(.3,2.4,.6,x,4.4,m*4.15,'#3a2a22');k.C(.6,.8,13,m*6,-6,5,'#38332f',0,8,0).C(.6,.8,13,m*6,-6,-5,'#38332f',0,8,0)}k.B(.4,2.4,2.6,-5.7,4.4,0,W,2.8).C(1.4,1.4,.5,12.6,4,0,W,2.6,12,0,PI/2).C(.25,.25,11,-4,12,-2,'#59606a',0,6,0).S(.8,-4,17.8,-2,'#ff5a30',4,null,8);for(let i=0;i<9;i++)k.S(.35,-6+i*1.5,7.1-Math.sin(i/8*PI)*.9,5,i%2?'#ffd98a':'#ff9a5a',3.4,null,6);return k};
+// put a hut on top of a rock near here, and say where its mailbox goes
+const hutAt=(x,y,z)=>{const c=v3(x,y,z),o=RKS.filter(q=>q.r>24&&q.r<75&&!G.pb.some(h=>h.rk==q)).sort((a,b)=>a.p.distanceTo(c)-b.p.distanceTo(c))[0];if(!o)return sFree(x,y,z);const h=sProp('hut',v3(o.p.x,o.p.y+o.r*.92+7,o.p.z),1.25),m=h.m;h.rk=o;m.rotation.y=Math.atan2(-o.p.x,1200-o.p.z);const p=v3(o.p.x,o.p.y+o.r*.92+22,o.p.z).add(v3(Math.sin(m.rotation.y)*30,0,Math.cos(m.rotation.y)*30));return solid(p.x,p.y,p.z,14)?sFree(p.x,p.y+24,p.z,14):p};
+{const S0=setWorld;setWorld=function(id,now){S0(id,now);const n=EN.id=='star'&&LKA?LKA.n:'';n=='GJ 876'?wkOn():wkOff();beltOn(n=='Ran'&&!!WLD.star.fly)}}
+window.__sk={get wk(){return WKG},blt:BLT,fx:ATU.fx};
