@@ -418,6 +418,12 @@ const oneMenu = async page => {
   const stall = await spot(); want(await page.evaluate(() => { const b = document.querySelector('#wa button'), t = b && b.textContent; b && b.click(); return t; }) === 'Open the star map', 'the Stars stall does not offer the map');
   await page.waitForFunction(() => document.querySelector('.sm .card'), null, { polling: 50 }); want(await page.evaluate(() => [...document.querySelectorAll('.sm .tag small')].some(q => q.textContent === 'You are here')), 'the map does not say where you are');
   await click('#nav .mx'); await run(3); same(stall, await spot(), 'closing the map at the stall');
+  // the wormhole is on the map once its jobs are open and not before, and both ends offer them
+  const holes = () => page.evaluate(async () => { window.__sm = null; __g.page('map'); for (let i = 0; i < 400 && !window.__sm; i++) await new Promise(r => setTimeout(r, 20)); return [...document.querySelectorAll('.sm .tag.wh')].length; });
+  want(await holes() === 0, 'the wormhole is on the map too early');
+  want(await page.evaluate(() => { __g.SAVE.xm = { worm: [1, 0, 0] }; }) === undefined && await holes() === 1, 'the wormhole is not on the map');
+  for (const [n, to] of [['Hoopla', 'Antares'], ['Antares', 'Hoopla']]) want(await page.evaluate(([n, to]) => { __sm.choose(n); const t = document.querySelector('.sm .card').textContent; return ['Through Traffic', 'Short Cut', 'Through the wormhole to ' + to].every(s => t.includes(s)); }, [n, to]), 'the wormhole jobs are not at ' + n);
+  await page.evaluate(() => { delete __g.SAVE.xm; __g.page('home'); });
   // looking at a ship is not choosing it, and choosing a Rookery is done there too
   await page.evaluate(() => { __g.aboard('seat'); }); await inside(); await click('.wx'); await tab('ships');
   const pick = id => page.evaluate(id => { __g.pickShip(__g.FLEET.list.findIndex(s => s.id === id)); for (let i = 0; i < 4; i++) __g.step(1 / 30); return [__g.SID, localStorage.fleetship, __g.SAVE.rook, document.getElementById('hf').textContent]; }, id);
