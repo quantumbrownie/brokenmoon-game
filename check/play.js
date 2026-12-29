@@ -103,6 +103,39 @@ const allHeard = async page => {
   want(!bad.length, bad.slice(0, 8).join('; '));
 };
 
+// Moss and Teo: as either of them every scene plays from its button to its end, in order, and says what it should. As anybody else there's only a hint
+const romance = async page => {
+  await shipReady(page);
+  const inside = () => page.waitForFunction(() => __g.GIN && !__g.ABD, null, { polling: 50 });
+  const at = async (pilot, job, how = 'galley') => { await page.evaluate(([p, n, h]) => { const g = __g, S = g.SAVE; S.pilot = p; S.skip = {}; for (const j of g.WAY) { S.skip[j.n] = 1; if (j.n === n) break; } g.home('home'); return g.aboard(h); }, [pilot, job, how]); await inside(); await page.waitForFunction(() => __g.C3G.moss && __g.C3G.teo && __g.body(), null, { polling: 50 }); };
+  const play = () => page.evaluate(() => {
+    const g = __g, W = g.WALK, k = g.duNow(), z = n => { for (let i = 0; i < n; i++) g.step(1 / 30); }, out = { k, said: [], bad: [] }; g.RAD.clear(); W.sit = null; z(2);
+    if (k && g.DSC[k].rm === 2 && !g.GLS.deck) return { k, bad: ['not up in the cockpit'] };
+    const q = g.FOLK.find(q => q.du && q.du.k); if (!q) return { k, bad: ['nobody is waiting'] };
+    const L = g.WSP.find(s => s.q === q); for (const [x, y] of [[-1.3, .6], [-1, 1.6], [-.8, 2], [0, 1.9]]) { Object.assign(W, { x: q.x + x, z: q.z + y, vx: 0, vz: 0, near: 0 }); z(3); if (document.getElementById('wa').textContent.includes(q.du.say)) break; }
+    const b = [...document.querySelectorAll('#wa button')].find(b => b.textContent === q.du.say); if (!b) return { k, bad: ['no button: ' + document.getElementById('wa').textContent] }; b.click();
+    let n = 0, was = null; while (g.DU.on && n++ < 6000) { g.step(1 / 30); if (g.RAD.cur && g.RAD.cur !== was) { was = g.RAD.cur; out.said.push(was.id + ': ' + was.tx); } if (g.DU.on) for (const id of ['moss', 'teo']) if (!g.C3G[id].visible || !g.DU[id]) out.bad.push(id + ' is missing'); }
+    if (g.DU.on) out.bad.push('it never ends'); z(5); if (g.galFoot(W.x, W.z) == null) out.bad.push('left standing in something'); if (W.sit || W.mv_ || !g.body()) out.bad.push('not back on your feet'); if (!(g.SAVE.duo || {})[k]) out.bad.push('not remembered'); return out;
+  });
+  const told = [], go = async (p, job, how) => { await at(p, job, how); const r = await play(); want(!r.bad.length, `${r.k}, as ${p}: ${[...new Set(r.bad)].join('; ')}`); told.push(p[0] + ':' + r.k + ':' + r.said.length); return r; };
+  await at('teo', 'Into the moon'); want(await page.evaluate(() => !__g.duNow() && !__g.FOLK.some(q => q.du)), 'it starts before The Twins');
+  let r = await go('teo', 'The Twins'); want(r.said[0].startsWith('teo: Left a bit') && r.said[r.said.length - 1] === 'teo: Happy to.', 'the engine says ' + r.said);
+  await at('teo', 'The Twins'); want(await page.evaluate(() => !__g.duNow()), 'the engine scene comes round twice');
+  r = await go('moss', 'Just One Lap', 'seat'); want(r.k === 'cockpit' && /parked/.test(r.said.join()), 'Moss finds ' + r.k);
+  await go('teo', 'Just One Lap'); await go('teo', 'Last Orders'); r = await go('teo', 'Uninvited'); want(/on your wing/.test(r.said[0]), 'before the last fight: ' + r.said);
+  await page.evaluate(() => { __g.SAVE.duo = { cockpit: 1 }; }); await go('moss', 'Just One Lap'); await go('moss', 'Last Orders'); r = await go('moss', 'Ultimatum'); want(/You waited for me/.test(r.said[0]) && !/on your wing/.test(r.said.join()), 'after the last fight: ' + r.said);
+  want(told.join() === 't:engine:7,m:cockpit:9,t:race:6,t:mug:0,t:wing:6,m:race:6,m:mug:0,m:wing:3', 'the scenes went ' + told);
+  // afterwards, and as anybody else
+  const folk = () => page.evaluate(() => __g.FOLK.map(q => [q.id, q.du ? q.du.k || 'sits' : '', q.tk[0]]));
+  await at('teo', 'Ultimatum'); let f = await page.evaluate(() => (__g.SAVE.duo.engine = 1, __g.aboard('galley'))).then(inside).then(folk); const first = id => (f.find(q => q[0] === id) || [])[2] || '';
+  want(/two mugs/.test(first('moss')) && /help with the lifting/.test(first('ishaan')) && /knew at the engine/.test(first('jun')) && f.find(q => q[0] === 'moss')[1] === 'sits', 'after the ending Teo hears ' + JSON.stringify(f));
+  await at('barty', 'The Twins'); f = await folk(); want(/good hands/.test(first('moss')) && !f.some(q => q[1]), 'Barty sees ' + JSON.stringify(f));
+  await at('barty', 'Ultimatum'); f = await folk(); want(f.filter(q => q[1] === 'sits').map(q => q[0]).join() === 'moss,teo', 'at the end Barty sees ' + JSON.stringify(f));
+  // changing pilot aboard changes who you walk as, and Teo tells his own story
+  const me = await page.evaluate(() => { const g = __g; g.SAVE.pilot = 'teo'; return g.aboard('seat').then(() => [g.WALK.me, g.fam('teo', 'Then it’s a quick lap.'), g.fam('teo', 'Halfway! You’re doing the thing!'), g.FOLK.some(q => q.id === 'teo')].join()); });
+  want(me === 'teo,teo,finch,false', 'after changing to Teo aboard: ' + me);
+};
+
 const homeAndCrew = async page => {
   await shipReady(page);
   for (const p of ['home', 'missions', 'workshop', 'crew', 'map', 'ships'])
@@ -1318,6 +1351,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Broken Moon: through the wormhole', 'bm', wormhole],
     ['Broken Moon: waking up aboard', 'bm', aboard],
     ['Broken Moon: every crew line can be heard', 'bm', allHeard],
+    ['Broken Moon: Moss and Teo', 'bm', romance],
     ['Broken Moon: the unlock switch', 'bm', unlocking],
     ['Broken Moon: one menu', 'bm', oneMenu],
     ['Broken Moon: what you hear', 'bm', quiet],
@@ -1360,7 +1394,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
   ];
   const only = process.argv[2];
   // GitHub's machines are slow, so it runs these parts side by side. dusk is all of Long Dusk
-  const long = j => j[1] === 'tp/out', webgpu = j => long(j) && j[0].includes('WebGPU'), look = j => /moving house|sharpness|nothing stops|rocks out|four skies|marks and faces|sitting, strolling|ships lift|swirls|with WebGPU/.test(j[0]), walk = j => /waking up|one menu|same buttons|pause menu|home, pages|you hear/.test(j[0]), far = j => /glass|storm|haul/.test(j[0]);
+  const long = j => j[1] === 'tp/out', webgpu = j => long(j) && j[0].includes('WebGPU'), look = j => /moving house|sharpness|nothing stops|rocks out|four skies|marks and faces|sitting, strolling|ships lift|swirls|with WebGPU/.test(j[0]), walk = j => /waking up|Moss and Teo|one menu|same buttons|pause menu|home, pages|you hear/.test(j[0]), far = j => /glass|storm|haul/.test(j[0]);
   const part = {
     dusk: long,
     near: j => long(j) && !webgpu(j) && !far(j),
