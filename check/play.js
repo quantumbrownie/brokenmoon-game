@@ -871,6 +871,53 @@ const shotsAndFaces = async page => {
   want(!bad.length, bad.join(', '));
 };
 
+// people at home: every seat is walked to and sat on with no jump, and you can get up again. Left alone, the crew find something to do and go somewhere, and so do you
+const homeLife = async page => {
+  await shipReady(page);
+  const bad = await page.evaluate(async () => {
+    const out = [], g = __g, z = t => new Promise(r => setTimeout(r, t)), step = n => { for (let i = 0; i < n; i++) g.step(1 / 30); };
+    g.SAVE.all = 1; g.SAVE.pilot = 'teo';
+    const body = () => { for (let o = g.C3G[g.WALK.me].parent; o; o = o.parent) if (!o.parent) return g.C3G[g.WALK.me].parent.position; return null; };
+    const seats = async (where, names) => {
+      const W = g.WALK; for (let i = 0; i < 80 && !g.body(); i++) { step(1); await z(200); } if (!g.body()) { out.push(where + ': you have no body'); return; }
+      const spots = g.WSP.filter(q => !W.sit && q.a().some(a => names.test(a[0]))); if (!spots.length) out.push(`${where}: nowhere to sit`);
+      for (const q of spots) {
+        const u = q.dk != null ? q.dk : W.dk, deck = W.dk; let at = null;
+        for (let r = 0; r < q.r && !at; r += .2) for (let a = 0; a < 16 && !at; a++) { const x = q.x + Math.cos(a / 8 * Math.PI) * r, y = q.z + Math.sin(a / 8 * Math.PI) * r; if (u === deck && g.foot(x, y, q.y) != null) at = [x, y]; }
+        if (!at) continue; const nm = `${where}, the seat at ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`;
+        Object.assign(W, { x: at[0], z: at[1], f: q.y, sf: q.y, vx: 0, vz: 0 }); step(10);
+        let far = 0, was = null, on; const watch = n => { for (let i = 0; i < n; i++) { step(1); const b = body(), c = [b.x, b.z]; if (was) far = Math.max(far, Math.hypot(c[0] - was[0], c[1] - was[1])); was = c; } };
+        watch(1); const sit = [...document.querySelectorAll('#wa button')].find(b => names.test(b.textContent)); if (!sit) { out.push(nm + ': no button to sit'); continue; } sit.click(); const walked = !!(W.sit && W.sit.path); watch(110); on = W.sit && W.sit.go === 0 && W.sit.k === 1;
+        window.LOGS && LOGS.push(nm + ' walked ' + walked + ' on ' + on + ' far ' + far.toFixed(2));
+        if (walked && !on) out.push(nm + ': never sat down'); if (walked && far > .4) out.push(`${nm}: a jump of ${far.toFixed(2)}`);
+        const save = JSON.stringify(W.sit); if (/null|NaN/.test(save.replace(/"on":null/, ''))) out.push(nm + ': can\u2019t be saved');
+        far = 0; W.near = null; const go = [...document.querySelectorAll('#wa button')].find(b => /Stand/.test(b.textContent)); if (!go) { out.push(nm + ': no way to get up'); W.sit = null; continue; } go.click(); watch(110);
+        if (W.sit) { out.push(nm + ': can\u2019t get up'); W.sit = null; } if (g.foot(W.x, W.z, W.f) == null) out.push(nm + ': stood up inside something'); if (walked && far > .4) out.push(`${nm}: a jump of ${far.toFixed(2)} getting up`);
+      }
+    };
+    for (const id of ['rookery', 'rookdrum', 'rookring', 'rookmant', 'rooknest', 'rookrock', 'rookwheel']) { g.SAVE.at = null; g.SAVE.rook = id; g.home('home'); step(3); g.walkOn(); await seats(id, /^Sit down/); }
+    g.SAVE.rook = 'rookery'; g.home('home'); step(3); g.walkOn(); for (let i = 0; i < 80 && g.FOLK.filter(q => q.g3).length < 7; i++) { step(1); await z(200); }
+    for (let i = 0; i < 80 && !g.FOLK.filter(q => q.g3).every(q => q.id === 'barty' ? g.BLV.act : g.LIV[q.id]); i++) await z(200);
+    // a minute and a half of nothing much
+    const did = {}, from = {}, me = {}; for (const q of g.FOLK) if (q.g3) from[q.id] = [q.x, q.z, q.g3.position.x, 0];
+    g.WALK.x = 5; g.WALK.z = 20;
+    for (let i = 0; i < 30 * 90; i++) {
+      step(1); const n = g.WAK[g.WALK.me].s; if (n.m) me[n.n] = 1;
+      for (const q of g.FOLK) { const L = q.id === 'barty' ? g.BLV : g.LIV[q.id], f = from[q.id]; if (!L || !f) continue; (did[q.id] = did[q.id] || {})[L.act.s.m] = 1; f[3] = Math.max(f[3], Math.hypot(q.x - f[0], q.z - f[1]), q.st ? Math.abs(q.g3.position.x - f[2]) : 0); }
+    }
+    for (const id in did) { if (id === g.WALK.me || Math.hypot(from[id][0] - 5, from[id][1] - 20) > 38) continue; if (Object.keys(did[id]).length < 4) out.push(`${id} only does ${Object.keys(did[id])}`); if (from[id][3] < .3) out.push(id + ' never goes anywhere'); if (from[id][3] > 9) out.push(`${id} wandered ${from[id][3].toFixed(1)} away`); }
+    if (!did.barty || Object.keys(did).length < 6) out.push('only saw ' + Object.keys(did)); if (!me.idle) out.push('you just stand there');
+    // and your hands do the job, in the galley
+    g.walkOn(); g.galGo(1); for (let i = 0; i < 200 && !g.GIN; i++) await z(200); if (!g.GIN) { out.push('no galley'); return out; } step(5);
+    for (const q of g.WSP) window.LOGS && LOGS.push('galley ' + q.x.toFixed(1) + ',' + q.z.toFixed(1) + ' ' + q.a().map(a => a[0]));
+    Object.assign(g.WALK, { x: .3, z: 3.6, vx: 0, vz: 0 }); for (let i = 0; i < 30 * 60; i++) { step(1); const q = g.FOLK.find(q => Math.abs(q.x) < 1); if (q) { out.push(q.id + ' stands in the gangway'); break; } }
+    await seats('the galley', /^Sit/);
+    const soup = g.WSP.map(q => q.a()).flat().find(a => /soup/i.test(a[0])); if (!soup) out.push('no soup'); else { soup[1](); step(4); if (g.WAK[g.WALK.me].s.n !== 'hands') out.push('the soup is tasted with no hands'); }
+    return out;
+  });
+  want(!bad.length, bad.join('; '));
+};
+
 // ships that lift off, turn and break up (sh/lively.js)
 const lively = async page => {
   await shipReady(page);
@@ -933,7 +980,24 @@ const crewStage = async page => {
   want(!bad.length, bad.join(', '));
 };
 
-// Long Dusk: boots leave prints in snow, blasts leave scorch marks and light, and the switches turn both off
+// loose hair is found on each man, swings when he stops and never far, and hangs still again
+const looseHair = async page => {
+  await duskReady(page);
+  const bad = await page.evaluate(async () => {
+    const out = [], z = t => new Promise(r => setTimeout(r, t)); SV.auto = 0; goPlace('dusk');
+    for (const id of ['barty', 'moss', 'teo']) {
+      await choose(id); start(0); G.zone = 99; for (let i = 0; i < 100 && !hair(); i++) { tick(1 / 30); await z(100); }
+      function hair() { let n = 0; HR.g.traverse(m => { const a = m.geometry && m.geometry._lh && m.geometry.attributes.si; if (a && !n) for (let i = 3; i < a.array.length; i += 4) n += a.array[i] > 127; }); return n; }
+      if (hair() < 100) out.push(`${id} has ${hair()} points of loose hair`);
+      const h = HR.rg.hair, at = () => Math.hypot(h.x.x, h.x.y, h.x.z); let most = 0; const run = n => { most = 0; for (let i = 0; i < n; i++) { P.hp = P.mx; tick(1 / 60); most = Math.max(most, at()); } return most; };
+      IN.k = { KeyW: 1 }; run(60); IN.k = {}; const swing = run(40); run(240); const rest = at();
+      if (!(swing > .002)) out.push(`${id}'s hair doesn't swing (${swing.toFixed(4)})`); if (swing > .03) out.push(`${id}'s hair swings too far (${swing.toFixed(3)})`); if (rest > swing * .5 + .001) out.push(`${id}'s hair never settles (${rest.toFixed(4)})`);
+    }
+    return out;
+  });
+  want(!bad.length, bad.join('; '));
+};
+
 // Barty's short sounds: every kind plays, one at a time, being hurt cuts in, and people without a voice stay silent
 const duskVoice = async page => {
   await duskReady(page); await page.click('body');
@@ -951,6 +1015,8 @@ const duskVoice = async page => {
   });
   want(!bad.length, bad.join(', '));
 };
+
+// Long Dusk: boots leave prints in snow, blasts leave scorch marks and light, and the switches turn both off
 const duskMarks = async page => {
   await page.waitForFunction(() => document.getElementById('go')?.textContent === 'Start', null, { polling: 200 });
   const bad = await page.evaluate(() => {
@@ -1220,11 +1286,13 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Hangar: sharpness follows speed', 'sh/out', pacing],
     ['Hangar: nothing stops a flight to get ready', 'sh/out', noStops, { width: 160, height: 100 }],
     ['Hangar: shots, marks and faces', 'sh/out', shotsAndFaces, { width: 160, height: 100 }],
+    ['Hangar: sitting, strolling and habits', 'sh/out', homeLife, { width: 160, height: 100 }],
     ['Hangar: ships lift off, turn and break up', 'sh/out', lively, { width: 160, height: 100 }],
     ['Hangar: four skies', 'sh/out', fourSkies, { width: 160, height: 100 }],
     ['Hangar: rocks out of view', 'sh/out', rockLists, { width: 160, height: 100 }],
     ['Hangar: Long Dusk scores', 'sh/out', hubScores],
     ...PLACES.map((p, i) => ['Long Dusk: ' + p, 'tp/out', dusk(p, ['barty', 'moss', 'teo'][i % 3])]),
+    ['Long Dusk: loose hair', 'tp/out', looseHair, { width: 160, height: 100 }],
     ['Long Dusk: footprints, marks and light', 'tp/out', duskMarks, { width: 160, height: 100 }],
     ["Long Dusk: Barty's voice", 'tp/out', duskVoice, { width: 160, height: 100 }],
     ['Long Dusk: ink between places', 'tp/out', duskInk, { width: 160, height: 100 }],
@@ -1241,7 +1309,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
   ];
   const only = process.argv[2];
   // GitHub's machines are slow, so it runs these parts side by side. dusk is all of Long Dusk
-  const long = j => j[1] === 'tp/out', webgpu = j => long(j) && j[0].includes('WebGPU'), look = j => /moving house|sharpness|nothing stops|rocks out|four skies|marks and faces|ships lift|swirls|with WebGPU/.test(j[0]), walk = j => /waking up|one menu|same buttons|pause menu|home, pages|you hear/.test(j[0]), far = j => /glass|storm|haul/.test(j[0]);
+  const long = j => j[1] === 'tp/out', webgpu = j => long(j) && j[0].includes('WebGPU'), look = j => /moving house|sharpness|nothing stops|rocks out|four skies|marks and faces|sitting, strolling|ships lift|swirls|with WebGPU/.test(j[0]), walk = j => /waking up|one menu|same buttons|pause menu|home, pages|you hear/.test(j[0]), far = j => /glass|storm|haul/.test(j[0]);
   const part = {
     dusk: long,
     near: j => long(j) && !webgpu(j) && !far(j),

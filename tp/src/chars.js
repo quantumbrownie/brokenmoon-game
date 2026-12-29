@@ -24,14 +24,14 @@ function heroModel(id){const B=HERO[id].d(),RG=RIG(T,B.b),G=new T.Group(),U={...
  // the ink outline. On heads (every man's chin is at about .93) it thins out as they get smaller, or it covers brows and eyes from far off, and in front it sits a little further back, so small creases in the face don't draw frown lines
  const OL=new T.ShaderMaterial({side:T.BackSide,uniforms:U,vertexShader:RG.GLSL+'uniform float px;void main(){rig();vec4 v=modelViewMatrix*vec4(rp(position),1.);float w=px*clamp(-v.z,1.,14.),h=smoothstep(.93,.95,position.y);w=mix(w,w/(1.+w/.006),h);v.xyz+=normalize(normalMatrix*rn(normal))*w;v.xyz*=1.+.016*h*smoothstep(.0,.03,position.z)/max(.1,-v.z);gl_Position=projectionMatrix*v;}',fragmentShader:'void main(){gl_FragColor=vec4(.030,.014,.030,1.);}'});
  const SD=depthMat(RG.GLSL+'void main(){rig();gl_Position=projectionMatrix*modelViewMatrix*vec4(rp(position),1.);}',U);
- const add=(g,m)=>{for(const[M,l]of[[m,LAY.M],[OL,LAY.M],[SD,LAY.S]]){const o=new T.Mesh(g,M);o.frustumCulled=false;o.layers.set(l);if(M==m)o.layers.enable(LAY.R);G.add(o)}};
+ const add=(g,m)=>{const t=m.uniforms.t.value;texs.push(t.ready.then(()=>looseHair(g,t.image,id,RG)));for(const[M,l]of[[m,LAY.M],[OL,LAY.M],[SD,LAY.S]]){const o=new T.Mesh(g,M);o.frustumCulled=false;o.layers.set(l);if(M==m)o.layers.enable(LAY.R);G.add(o)}};
  const HF='uniform sampler2D t;varying vec2 u;varying vec3 p,n,vn,w;';const mat=(tx,fs,d)=>{const t=texOf(tx);texs.push(t.ready);return new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...U,t:{value:t}},vertexShader:VS(d),fragmentShader:fs})};
  const END='thin=.3;vec3 N=normalize(vn)*(gl_FrontFacing?1.:-1.),e=vec3(0.);float k=0.;if(fx>.5)c=live3(c,p,N,w,k,e);vec3 q=lit(pow(c,vec3(2.))*1.05,N,w);if(fx>.5)q=skin3(q,c,N,w,k)+e;gl_FragColor=vec4(haze(q,w),1.);';
  let ix=un64(B.i,Uint32Array);if(B.s&&B.s.hl||B.h&&B.h.d){const h=B.s&&un64(B.s.hl,Uint8Array),hd=B.h&&un64(B.h.d,Uint8Array),o=[];for(let i=0,k=0;i<ix.length;i+=3,k++)if(!(h&&h[k>>3]>>(k&7)&1)&&!(hd&&hd[k>>3]>>(k&7)&1))o.push(ix[i],ix[i+1],ix[i+2]);ix=new Uint32Array(o)}
  add(geo(B,ix),B.a?mat(B.t,HF+HLIT+LIVE+'varying vec2 x;void main(){vec3 c=texture2D(t,u).rgb;float l=dot(c,vec3(.3,.59,.11));vec3 sk=mix(vec3(.70,.49,.42),vec3(.985,.87,.785),smoothstep(.5,.93,l));c=mix(c,sk,smoothstep(.35,.65,x.x));'+END+'}','attribute vec2 ax;varying vec2 x;'):mat(B.t,HF+HLIT+LIVE+FN+'void main(){vec3 c=texture2D(t,u).rgb;'+wv+END+'}'));
  if(B.s)add(geo(B.s,null,Uint16Array),mat(B.s.t,HF+HLIT+LIVE+FN+'void main(){vec3 c=texture2D(t,u).rgb;'+wv+END+'}'));
  if(B.h)add(geo(B.h),mat(B.h.t,HF+HLIT+FACE_+HEAD_+LIVE.replace('uniform float bk,mo;','')+'void main(){vec3 c=hface(texture2D(t,u).rgb,p,normalize(n));c*=mix(vec3(1.),vec3(.96,.90,.86),step(.10,c.r-c.b)+.0);'+END+'}'));
- G.scale.setScalar(H/top);const wp=WEAPONS[id](RG,U);for(const w of wp.all)G.add(w.o);
+ G.scale.setScalar(H/top);RG.at=G;const wp=WEAPONS[id](RG,U);for(const w of wp.all)G.add(w.o);
  return{id,g:G,rg:RG,U,sc:H/top,wp,ready:Promise.all(texs)}}
 // ---- hard-surface shader for anything made of simple shapes, coloured per vertex. Alpha of col = glow
 const PVS=`attribute vec4 col;varying vec4 c;varying vec3 vn,w;varying float fl;
@@ -64,7 +64,9 @@ const TW=new T.Matrix4();
 function held(RG,side,geo,off,dir,up=[0,0,1]){const o=holdMesh(geo),i=RG.ID[side.length>1?side:'hand'+side],D=V3(...dir).normalize(),X=V3(...up).cross(D).negate().normalize().negate(),Z=X.clone().cross(D),q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X,D,Z)),A=new T.Matrix4(),L=new T.Matrix4(),one=V3(1,1,1),p=V3(...off),tip=V3();
  return{o,side,tip,k:1,len:0,put(k=1){o.visible=k>.02;L.compose(p,q,one.setScalar(k));if(this.tw)L.multiply(TW.makeRotationX(this.tw));A.compose(RG.gp[i],RG.gq[i],one.setScalar(1));o.matrix.multiplyMatrices(A,L);tip.set(0,this.len,this.tz||0).applyMatrix4(o.matrix)}}}
 // everything he carries: guns this much there, the blade this much in his hand and the rest of it put away
-const carry=(w,gun,mel)=>{for(const g of w.gun)g.put(gun);if(w.mel){w.mel.put(mel);w.away.put(1-mel);if(w.sheath)w.sheath.put()}};
+// While mel is between 0 and 1 the one blade is on its way: along its own length first, as if out of a scabbard, and then round to how he holds it
+const CR=[V3(),V3(),V3(),new T.Quaternion(),new T.Quaternion(),V3(),V3()];
+const carry=(w,gun,mel)=>{for(const g of w.gun)g.put(gun);if(w.mel){w.mel.put(mel>.001?1:0);w.away.put(mel>.001?0:1);if(mel>.001&&mel<.999){const[a,b,s,q,r,c,y]=CR;w.away.put(1);w.mel.o.matrix.decompose(b,r,s);w.away.o.matrix.decompose(a,q,c);w.away.o.visible=false;y.set(0,1,0).applyQuaternion(q);const k=sm(.25,1,mel),out=Math.sin(Math.PI*mel)*w.mel.len*.35;a.lerp(b,sm(0,1,mel)).addScaledVector(y,-out);q.slerp(r,k);w.mel.o.matrix.compose(a,q,s);w.mel.tip.set(0,w.mel.len,w.mel.tz||0).applyMatrix4(w.mel.o.matrix)}if(w.sheath)w.sheath.put()}};
 const worn=(RG,bone,geo,at,dir,up)=>{const p=RG.piv[RG.ID[bone]];return held(RG,bone,geo,[at[0]-p.x,at[1]-p.y,at[2]-p.z],dir,up)};
 const WEAPONS={
  barty(RG){const g=Build(),G=0xd8a94a,I=0xf2e6d2,D=0x2a1a22;g.add(BX(.020,.120,.022,.3),I,0,0,.050,.006).add(CY(.0072,.0085,.150,10),0x8b8fa3,0,0,.085,.012).add(CY(.0105,.0105,.016,12),G,0,0,.152,.012).add(CY(.0105,.0105,.010,12),G,0,0,.095,.012).add(SP(.0085,12,8),0xff4a58,1,0,.158,.012).add(BX(.016,.030,.058,.3),0x6b2430,0,0,-.004,-.018,.35).add(SP(.0125,12,8),G,0,0,-.013,-.046).add(TO(.013,.0022,6,16),G,0,0,.022,-.014,0,Math.PI/2).add(BX(.024,.040,.012,.3),G,0,0,.020,.016);
