@@ -909,6 +909,7 @@ const homeLife = async page => {
     // and your hands do the job, in the galley
     g.walkOn(); g.galGo(1); for (let i = 0; i < 200 && !g.GIN; i++) await z(200); if (!g.GIN) { out.push('no galley'); return out; } step(5);
     for (const q of g.WSP) window.LOGS && LOGS.push('galley ' + q.x.toFixed(1) + ',' + q.z.toFixed(1) + ' ' + q.a().map(a => a[0]));
+    Object.assign(g.WALK, { x: .3, z: 3.6, vx: 0, vz: 0 }); for (let i = 0; i < 30 * 60; i++) { step(1); const q = g.FOLK.find(q => Math.abs(q.x) < 1); if (q) { out.push(q.id + ' stands in the gangway'); break; } }
     await seats('the galley', /^Sit/);
     const soup = g.WSP.map(q => q.a()).flat().find(a => /soup/i.test(a[0])); if (!soup) out.push('no soup'); else { soup[1](); step(4); if (g.WAK[g.WALK.me].s.n !== 'hands') out.push('the soup is tasted with no hands'); }
     return out;

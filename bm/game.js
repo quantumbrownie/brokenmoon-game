@@ -3883,14 +3883,14 @@ function wBody(dt){const W=WALK,g=C3G[W.me],A=WAK[W.me],B=WG&&WG.me;if(!g||!A||!
 const HABITS={moss:['fold','stretch','neck','pose'],teo:['hair','bounce','stretch','pose'],odell:['fold','chin','about'],ishaan:['chin','neck','about','nails'],jun:['fold','yawn','about'],finch:['bounce','about','stretch'],iko:['fold','chin','about'],saffi:['about','nails','chin'],barty:['hair','nails','about','pose','pose']},HABST=['tidy','lean','tidy'];
 // the next thing to do, after m: always back to standing first, never the same habit twice running
 function habit(id,m,st){if(m!='stand'&&m!='pose'||calm)return'stand';const L=[...(HABITS[id]||['about']).filter(h=>!st||h!='pose'),...(st?HABST:[])];let h=L[Math.random()*L.length|0];if(h==habit[id])h=L[(L.indexOf(h)+1)%L.length];habit[id]=h;return h}
-// the crew stretch their legs. Out on the floor and aboard they wander near where they were, by the same rules as Barty (blPath), and never while you're close. Behind a counter there's a step or two to each side
+// the crew stretch their legs. Out on the floor and aboard they wander near where they were, by the same rules as Barty (blPath), and never while you're close. Aboard they keep to their own side, so nobody ends up in the gangway. Behind a counter there's a step or two to each side
 function stroll(L,q,d,dt){const s=L.act.s,g=L.g;if(calm)return 0;if(q.hw!=WG){q.hw=WG;q.hx=q.x;q.hz=q.z;L.to=null;if(s.m=='walk')L.act.go('stand')}L.w=(L.w??3+Math.random()*9)-dt;
  if(q.st){// along the counter. x is from his stool, in the stall's own directions
   if(L.to==null){if(L.w>0||s.m!='stand'||d>40)return 0;const x=g.position.x,k=(Math.random()<.5?-1:1)*(.45+Math.random()*.5);L.to=Math.abs(x+k)>.95?-Math.sign(x)*.5:x+k;L.w=8+Math.random()*12;L.fy=0}
   const dx=L.to-g.position.x,l=Math.abs(dx);if(l<.03){L.to=null;L.act.go('stand');L.t=1+Math.random()*2;L.bk=1;return 0}
   return wander(L,g,Math.sign(dx)*Math.PI/2,l,dt,k=>{g.position.x+=dx*k})}
  const near=d<(L.nr?5.2:4.2);L.nr=near;if(near){if(L.to){L.to=null;L.act.go('stand')}return 0}
- if(!L.to){if(L.w>0||s.m!='stand'&&s.m!='pose'||d>45)return 0;L.w=2;const r=GIN?1:2;for(let i=0;i<14;i++){const a=Math.random()*TAU,b=(.9+Math.random()*1.7)*r,home=Math.hypot(q.x-q.hx,q.z-q.hz)>1.5*r,x=home?q.hx:q.hx+Math.cos(a)*b,z=home?q.hz:q.hz+Math.sin(a)*b*.8;if(Math.hypot(x-q.x,z-q.z)>.8*r&&blPath(q,x,z)){L.to=[x,z];break}}if(!L.to)return 0}
+ if(!L.to){if(L.w>0||s.m!='stand'&&s.m!='pose'||d>45)return 0;L.w=2;const r=GIN?1:2;for(let i=0;i<14;i++){const a=Math.random()*TAU,b=(.9+Math.random()*1.7)*r,home=Math.hypot(q.x-q.hx,q.z-q.hz)>1.5*r,x=home?q.hx:q.hx+Math.cos(a)*b,z=home?q.hz:q.hz+Math.sin(a)*b*.8;if(Math.hypot(x-q.x,z-q.z)>.8*r&&(!GIN||Math.abs(x)>Math.abs(q.hx)-.45&&x*q.hx>0)&&blPath(q,x,z)){L.to=[x,z];break}}if(!L.to)return 0}
  const dx=L.to[0]-q.x,dz=L.to[1]-q.z,l=Math.hypot(dx,dz);if(l<.12){L.to=null;L.w=7+Math.random()*10;L.t=.8+Math.random()*2;L.act.go('stand');return 0}
  return wander(L,g,Math.atan2(dx,dz),l,dt,k=>{q.x+=dx*k;q.z+=dz*k;blPlace(q)})}
 // turn, then walk, at the pace the steps in MOVES.walk really cover
