@@ -59,7 +59,8 @@ const missions = async page => {
   want(n >= 14, `only ${n} missions`);
   for (let i = 0; i < n; i++) {
     const r = await page.evaluate(i => { __g.start(i); __g.__t = null; const r = __bot(8); __g.draw(); return [__g.MS[i].n, r && r[0]]; }, i);
-    want(['play', 'clear', 'dead'].includes(r[1]), `mission "${r[0]}" stopped in state ${r[1]}`);
+    // down is losing your ship: the autopilot does now and then, and the page then offers another go
+    want(['play', 'clear', 'down'].includes(r[1]), `mission "${r[0]}" stopped in state ${r[1]}`);
   }
 };
 
@@ -979,7 +980,6 @@ const crewStage = async page => {
   want(!bad.length, bad.join(', '));
 };
 
-// Long Dusk: boots leave prints in snow, blasts leave scorch marks and light, and the switches turn both off
 // loose hair is found on each man, swings when he stops and never far, and hangs still again
 const looseHair = async page => {
   await duskReady(page);
@@ -998,6 +998,25 @@ const looseHair = async page => {
   want(!bad.length, bad.join('; '));
 };
 
+// Barty's short sounds: every kind plays, one at a time, being hurt cuts in, and people without a voice stay silent
+const duskVoice = async page => {
+  await duskReady(page); await page.click('body');
+  await page.evaluate(() => { choose('barty'); start(0); }); await page.waitForFunction(() => SN.kit && SN.kit.ready && SN.kit.c.state === 'running', null, { polling: 100 });
+  const bad = await page.evaluate(async () => {
+    const out = [], wait = ms => new Promise(r => setTimeout(r, ms)), last = () => VO.last;
+    for (const k of ['hmm', 'sigh', 'oh', 'effort', 'hurt']) { let n = 0, was = last(); while (last() === was && n++ < 60) { VO.say(k); await wait(50); } const v = last(); if (!v || v === was || v.k !== k) out.push(k + ' never played'); else if (!(v.d > .1 && v.d < 2)) out.push(k + ' lasts ' + v.d); if (k !== 'effort') await wait(v ? v.d * 1000 + 350 : 0); }
+    if (Object.values(VOX).some(v => v.laugh)) out.push('there is a laugh');
+    // hurt straight after a long one: it cuts in
+    await wait(1200); const a = last(); VO.say('hurt'); if (last() === a) out.push('being hurt made no sound');
+    const b = last(); VO.say('effort'); if (last() !== b) out.push('two voices at once');
+    await wait(1500); start(0); P.inv = 0; const c = last(); hurtMe(20, P.p.clone().addScalar(1)); if (last() === c) out.push('a hit in a fight made no sound');
+    await wait(1500); G.st = 'menu'; choose('moss'); while (!HM.moss || document.getElementById('go').textContent !== 'Start') await wait(100); start(0); const d = last(); await wait(300); P.inv = 0; hurtMe(20, P.p.clone().addScalar(1)); if (last() !== d) out.push('Moss has Barty\'s voice');
+    return out;
+  });
+  want(!bad.length, bad.join(', '));
+};
+
+// Long Dusk: boots leave prints in snow, blasts leave scorch marks and light, and the switches turn both off
 const duskMarks = async page => {
   await page.waitForFunction(() => document.getElementById('go')?.textContent === 'Start', null, { polling: 200 });
   const bad = await page.evaluate(() => {
@@ -1275,6 +1294,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ...PLACES.map((p, i) => ['Long Dusk: ' + p, 'tp/out', dusk(p, ['barty', 'moss', 'teo'][i % 3])]),
     ['Long Dusk: loose hair', 'tp/out', looseHair, { width: 160, height: 100 }],
     ['Long Dusk: footprints, marks and light', 'tp/out', duskMarks, { width: 160, height: 100 }],
+    ["Long Dusk: Barty's voice", 'tp/out', duskVoice, { width: 160, height: 100 }],
     ['Long Dusk: ink between places', 'tp/out', duskInk, { width: 160, height: 100 }],
     ['Long Dusk: ink between places, WebGPU', 'tp/out', duskInk, WEBGPU],
     ['Hangar: with WebGPU', 'sh/out', shipGpu, WEBGPU],

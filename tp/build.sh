@@ -1,6 +1,6 @@
 cd /home/claude/tp; python3 - <<'P'
 R=lambda f:open('/home/claude/tp/src/'+f).read()
-js='\n'.join(R(f) for f in('pose.js','core.js','faces.js','chars.js','sabre.js','blade.js','anim.js','world.js','light.js','salt.js','market.js','glass.js','storm.js','haul.js','places.js','bots.js','herd.js','choir.js','gpu.js','view.js','lens.js','fx.js','marks.js','../../sh/kit.js','snd.js','game.js'))
+js='\n'.join(R(f) for f in('pose.js','core.js','faces.js','chars.js','sabre.js','blade.js','anim.js','world.js','light.js','salt.js','market.js','glass.js','storm.js','haul.js','places.js','bots.js','herd.js','choir.js','gpu.js','view.js','lens.js','fx.js','marks.js','../../sh/kit.js','snd.js','voicedata.js','voice.js','game.js'))
 ui=R('ui.html').replace('<button id="ps" aria-label="Pause" style="display:none"></button>','').replace('<div id="hud" aria-hidden="true">','<div id="hud">').replace('<div id="say"></div></div>','<div id="say"></div></div>').replace('<div id="load"></div>','')
 ui=ui.replace('<section class="s" id="menu">','<button id="ps" aria-label="Pause"></button><style>#ps{display:none;z-index:6;position:fixed}.play #ps{display:block}</style>\n<section class="s" id="menu">',1)
 h='''<!DOCTYPE html>

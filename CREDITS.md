@@ -8,6 +8,8 @@ The code is under the MIT License. The story, characters, art and tunes are rese
 
 The crew's portraits were made with Google Gemini and FLUX.1 Krea [dev]. Their 3D models were made with Tencent Hunyuan 3D, then reshaped, painted and jointed by hand and by script. All of the characters are invented adults.
 
+Barty's voice sounds were made with [Chatterbox Turbo](https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX) by Resemble AI (MIT licence), speaking in an invented voice from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad (Apache licence 2.0). They are not a recording or a copy of a real person.
+
 ## Star map
 
 - Star positions: [HYG database](https://github.com/astronexus/HYG-Database), David Nash, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
