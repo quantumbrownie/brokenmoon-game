@@ -75,6 +75,34 @@ const ownLines = async page => {
   want(r.every(t => /Baron/.test(t) && /Barty/i.test(t)), 'the line about the Baron read: ' + r.join(' | '));
 };
 
+// everything the crew have to say can be heard: the short radio lines in flight, and the chat by walking up to people
+const allHeard = async page => {
+  await shipReady(page);
+  const bad = await page.evaluate(() => {
+    const g = __g, out = [], S = g.SAVE, ids = g.PIL.ids, heard = new Set(), z = n => { for (let i = 0; i < n; i++) g.step(1 / 30); };
+    const lines = Object.values(g.QUIP).flatMap(k => Object.values(k).flat());
+    for (const who of ids) {
+      S.pilot = who; const mine = new Set();
+      g.MS.forEach((m, i) => {
+        g.G.ms = i; const w = g.wing(); if (w.length !== 2 || w[0] === w[1] || w.includes(who) || w.some(q => !ids.includes(q))) out.push(`${m.n}, as ${who}: flying with ${w}`);
+        let last; for (const k of ['kill', 'low']) for (let n = 0; n < 120; n++) { const [id, t] = g.quip(k); if (id === who) out.push(who + ' talks to themselves'); if (t === last) out.push('said twice running: ' + t); last = t; mine.add(t); heard.add(t); }
+      });
+      if (who === 'barty' && lines.filter(t => !mine.has(t)).length !== 3) out.push('as Barty you never hear: ' + lines.filter(t => !mine.has(t)));
+    }
+    for (const t of lines) if (!heard.has(t)) out.push('never said on the radio: ' + t);
+    S.pilot = 'barty'; g.start(g.MS.findIndex(m => m.n === 'Just One Lap')); const w = g.wing().join(); if (w !== 'teo,finch') out.push('Just One Lap is flown with ' + w);
+    // walk up to everybody, as Barty and then as Moss, at the end of the story
+    const chat = new Set(), said = () => document.getElementById('rad').classList.contains('off') ? '' : (g.RAD.cur || {}).tx;
+    const tour = who => { S.pilot = who; g.home('home'); g.walkOn(); z(4); for (const q of g.FOLK.filter(q => q.on)) for (let n = 0; n < 9; n++) { const W = g.WALK, L = g.WSP.find(s => s.q === q); W.near = null; Object.assign(W, { x: L.x, z: L.z, f: L.y, sf: L.y, dk: L.dk, vx: 0, vz: 0 }); const b = L.a().find(a => a[0].startsWith('Talk to')); if (!b) { out.push('nobody answers: ' + q.id); break; } b[1](); z(1); chat.add(said()); } };
+    tour('barty'); if ([...chat].some(t => /black hole/.test(t))) out.push('the black hole is given away early');
+    for (const j of g.WAY) (S.skip = S.skip || {})[j.n] = 1; g.LO().md[5] = [1, 0, 0]; tour('barty'); tour('moss');
+    for (const [id, t, v] of g.CHAT) if (!chat.has(t) && !(v && chat.has(v.barty || v.moss || v.finch))) out.push(`${id} never says: ${t}`);
+    if (![...chat].includes('I raced you to the far wall. We don\u2019t talk about who won. It was me.')) out.push('Finch talks to Barty about Barty');
+    S.skip = {}; return [...new Set(out)];
+  });
+  want(!bad.length, bad.slice(0, 8).join('; '));
+};
+
 const homeAndCrew = async page => {
   await shipReady(page);
   for (const p of ['home', 'missions', 'workshop', 'crew', 'map', 'ships'])
@@ -1289,6 +1317,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Broken Moon: the story, start to end', 'bm', story],
     ['Broken Moon: through the wormhole', 'bm', wormhole],
     ['Broken Moon: waking up aboard', 'bm', aboard],
+    ['Broken Moon: every crew line can be heard', 'bm', allHeard],
     ['Broken Moon: the unlock switch', 'bm', unlocking],
     ['Broken Moon: one menu', 'bm', oneMenu],
     ['Broken Moon: what you hear', 'bm', quiet],
