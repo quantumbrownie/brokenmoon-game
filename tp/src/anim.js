@@ -1,13 +1,18 @@
 // ---------- how they move ----------
+// Steps that keep a foot still on the ground. For a speed u (body lengths of the model, per second): st is the share of a step each foot is down, A how far the body travels over it, cad how many times a second the legs go round.
+// These three belong together: cad = u*st/A. Change one without the others and the feet slide. big is Moss, who takes shorter steps
+const GAIT=(u,big=0)=>{const K=[[0,.64,.30],[.9,.61,.42],[1.9,.44,.48],[2.9,.33,.56],[4.6,.26,.64],[6,.24,.68]];let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const k=Math.max(0,Math.min(1,(u-K[i][0])/(K[i+1][0]-K[i][0]))),st=K[i][1]+(K[i+1][1]-K[i][1])*k,A=Math.min((K[i][2]+(K[i+1][2]-K[i][2])*k)*(1-.10*big),u*st/.72);return{st,A,cad:A>1e-4?Math.min(2.9,u*st/A):.72}};
 function ACTOR(M){const id=M.id,{P0,K}=M.rg,mk=o=>Object.assign({},P0,o),S=Math.sin,C=Math.cos,PI=Math.PI,big=id=='moss'?1:0,FX=M.rg.piv[M.rg.ID.footL].x;// FX: how far out his feet are when he just stands
+ const AIM_={barty:1.35,moss:1.35,teo:1.31};// how far up his arms go to hold the barrel level
  // legs for any direction: dx,dz = local direction of travel, r = 0 walk .. 1 run
- const legs=(p,f,dx,dz,r,k)=>{const fw=k*Math.abs(dz),TW=lp(.036,.022,r)+.012*big;// walking, feet land almost on one line. Any wider and he waddles
-  p.lfw-=(.17+.10*big)*fw;p.rfw+=(.17+.10*big)*fw;const st=lp(.60,.34,r),A=lp(.34,.56,r)*k*(1-.12*big),lift=lp(.05,.15,r)*k;for(const[a,q,s]of[['l',0,1],['r',.5,-1]]){const u=(f+q)%1;let z,y=0,pt=0;if(u<st){const j=u/st;z=A*(.5-j);pt=-.28*(1-sm(0,.18,j))*(1-r*.5)+.75*sm(.55,1,j);y=pt>0?.10*S(pt)*k:0}else{const j=(u-st)/(1-st);z=A*(-.5+(j-S(TAU*j)/TAU*.5));y=lift*S(PI*Math.pow(j,.8))+.07*(1-sm(0,.4,j))*k;pt=.75*(1-sm(0,.55,j))+r*.9*S(PI*j)*(1-j)-.24*sm(.6,1,j)}
+ const legs=(p,f,dx,dz,r,k,u_)=>{const fw=k*Math.abs(dz),TW=lp(.036,.022,r)+.012*big;// walking, feet land almost on one line. Any wider and he waddles
+  p.lfw-=(.17+.10*big)*fw;p.rfw+=(.17+.10*big)*fw;const{st,A}=GAIT(u_,big),lift=lp(.05,.15,r)*k;for(const[a,q,s]of[['l',0,1],['r',.5,-1]]){const u=(f+q)%1;let z,y=0,pt=0;if(u<st){const j=u/st;z=A*(.5-j);pt=-.28*(1-sm(0,.18,j))*(1-r*.5)+.75*sm(.55,1,j);y=pt>0?.10*S(pt)*k:0}else{const j=(u-st)/(1-st);z=A*(-.5+(j-S(TAU*j)/TAU*.5));y=lift*S(PI*Math.pow(j,.8))+.07*(1-sm(0,.4,j))*k;pt=.75*(1-sm(0,.55,j))+r*.9*S(PI*j)*(1-j)-.24*sm(.6,1,j)}
    p[a+'fz']+=z*dz;p[a+'fx']+=z*dx-s*(FX-TW-(u<st?0:.020*S(PI*(u-st)/(1-st))))*fw;p[a+'fy']+=y;p[a+'fp']+=pt*(dz<-.3?-.35:1)*k*(.4+.6*Math.abs(dz))}
-  const a=TAU*(f-.03);p.ry+=(lp(-.024,-.036,r)+lp(.010*C(2*TAU*(f-.30)),-.026*C(2*TAU*(f-.17)),r))*k;p.rx+=.008*S(a)*k;const tw=lp(.09,.17,r)*k*dz;p.ryw+=-tw*C(a);p.cy+=tw*1.8*C(a);p.hy-=tw*.7*C(a);p.rr+=.016*S(a)*k;p.sz-=.018*S(a)*k;return a};
+  const a=TAU*(f-.03);p.ry+=(lp(-.024,-.036,r)+lp(.010*C(2*TAU*(f-st/2)),-.026*C(2*TAU*(f-st/2)),r))*k;p.rx+=.008*S(a)*k;const tw=lp(.09,.17,r)*k*dz;p.ryw+=-tw*C(a);p.cy+=tw*1.8*C(a);p.hy-=tw*.7*C(a);p.rr+=.016*S(a)*k;p.sz-=.018*S(a)*k;return a};
+ const FEET=['lfx','lfy','lfz','lfp','rfx','rfy','rfz','rfp'];let ft={},fo={};// what the steps add to his feet, this frame and last
  const base=(o)=>{// o: t, sp(0..1.4), dx,dz, air, aim(0..1), pit, lean
-  const p=mk({}),t=o.t,k=sm(.02,.35,o.sp),r=sm(.55,1,o.sp),b=S(t*1.7);p.lfx+=.022*(1-k);p.rfx-=.022*(1-k);p.lfw=.12;p.rfw=-.12;
-  p.cx-=.012*b;p.ry+=.0015*b-.010*(1-k)*o.hot;p.lfz+=.055*(1-k)*o.hot;p.rfz-=.055*(1-k)*o.hot;const a=legs(p,o.ph,o.dx,o.dz,r,k);
+  const p=mk({}),t=o.t,k=sm(.02,.35,o.sp),r=sm(.30,1,o.sp),b=S(t*1.7);p.lfx+=.022*(1-k);p.rfx-=.022*(1-k);p.lfw=.12;p.rfw=-.12;
+  p.cx-=.012*b;p.ry+=.0015*b-.010*(1-k)*o.hot;p.lfz+=.055*(1-k)*o.hot;p.rfz-=.055*(1-k)*o.hot;const fe={...p},a=legs(p,o.ph,o.dx,o.dz,r,k,o.u||0);ft={};for(const q of FEET)ft[q]=(p[q]-fe[q])*(1-(o.air||0));
   // arms: free swing, elbows bent when running
   const sw=lp(.40,.85,r)*k*(o.dz>=-.2?1:-.6);p.lax=.06-sw*C(a);p.rax=.06+sw*C(a);p.lex=lp(.24,1.45,r*k)-.12*C(a);p.rex=lp(.24,1.45,r*k)+.12*C(a);p.laz=.08+.05*k+.06*big;p.raz=.08+.05*k+.06*big;p.lhy=0;
   p.rp+=(.06+.20*r)*k*o.dz;p.rr-=(.05+.12*r)*k*o.dx;p.sx+=.06*r*k*o.dz;p.hx-=(.05+.18*r)*k*o.dz;p.rr+=o.lean*.16*k;p.hz-=o.lean*.10*k;p.vel=(.5+1.4*r)*k*Math.max(-.4,o.dz);
@@ -18,7 +23,7 @@ function ACTOR(M){const id=M.id,{P0,K}=M.rg,mk=o=>Object.assign({},P0,o),S=Math.
   if(o.dr>0&&id!='teo')for(const[q,v]of Object.entries(big?{rax:2.75,ray:-.1,raz:.35,rex:2.1,rhx:0,cy:-.12}:{rax:.75,ray:-1.0,raz:.10,rex:1.25,rhx:0,cy:.22}))p[q]=lp(p[q],v,o.dr);// reaching for it, or putting it away
   if(o.air){const j=o.air,u=cl(o.vy*.12,-1,1);p.lfy=lp(p.lfy,.13+.06*u,j);p.rfy=lp(p.rfy,.06-.03*u,j);p.lfz=lp(p.lfz,.09,j);p.rfz=lp(p.rfz,-.14,j);p.lfp=lp(p.lfp,.35,j);p.rfp=lp(p.rfp,.8,j);p.ry=lp(p.ry,.01,j);p.rp=lp(p.rp,.10-.10*u,j);p.laz=lp(p.laz,.65-.2*u,j);p.raz=lp(p.raz,.65-.2*u,j);p.lex=lp(p.lex,.8,j);p.rex=lp(p.rex,.8,j)}
   if(o.land>0){const j=o.land;p.ry-=.10*j;p.rp+=.16*j;p.lfz+=.03*j;p.rfz-=.05*j;p.hx-=.1*j}
-  if(o.aim){const j=o.aim,rc=o.rc;const L=(a,s,q)=>{p[a+'ax']=lp(p[a+'ax'],1.60+o.pit*1.05+.10*rc,q);p[a+'ay']=lp(p[a+'ay'],-.04+(o.ay||0)*s,q);p[a+'az']=lp(p[a+'az'],.04,q);p[a+'aw']=lp(p[a+'aw'],0,q);p[a+'ex']=lp(p[a+'ex'],.10+.30*rc,q);p[a+'ey']=lp(p[a+'ey'],0,q);p[a+'hx']=lp(p[a+'hx'],-.02+.18*rc,q)};
+  if(o.aim){const j=o.aim,rc=o.rc*(id=='teo'?.45:1),tip=p.rp+p.sx+p.cx;/* leaning doesn't move the barrel */const L=(a,s,q)=>{p[a+'ax']=lp(p[a+'ax'],AIM_[id]+o.pit*.98+.10*rc+tip,q);p[a+'ay']=lp(p[a+'ay'],-.04+(o.ay||0)*s,q);p[a+'az']=lp(p[a+'az'],.04,q);p[a+'aw']=lp(p[a+'aw'],0,q);p[a+'ex']=lp(p[a+'ex'],.10+.30*rc,q);p[a+'ey']=lp(p[a+'ey'],0,q);p[a+'hx']=lp(p[a+'hx'],-.02+.18*rc,q)};
    L('l',1,j);if(id=='teo')L('r',-1,j);else{p.cy+=-.38*j;p.lay+=.38*j;p.hy+=.32*j}p.hx=lp(p.hx,-o.pit*.6,j);p.cx-=.05*rc*j;p.sx+=.02*j}
   return p};
  // moves: k = [time, {numbers}] keys; w = blend in/out; hit = when it lands; go = forward push
@@ -46,8 +51,10 @@ function ACTOR(M){const id=M.id,{P0,K}=M.rg,mk=o=>Object.assign({},P0,o),S=Math.
  const flow=(p,m,t)=>{const k=m.k,n=k.length-1;let i=0;while(i<n-1&&t>k[i+1][0])i++;const T0=k[i][0],d=k[i+1][0]-T0,u=cl((t-T0)/d,0,1),u2=u*u,u3=u2*u,a=sm(0,m.wi,t),w=m.wo>.02?1-sm(m.d-m.wo,m.d,t):1,sl=(q,j)=>{// how fast this number is changing at key j. Flat where it turns back, so nothing overshoots
    if(j<=0||j>=n)return 0;const h0=k[j][0]-k[j-1][0],h1=k[j+1][0]-k[j][0],d0=(k[j][1][q]-k[j-1][1][q])/h0,d1=(k[j+1][1][q]-k[j][1][q])/h1;return d0*d1<=0?0:3*(h0+h1)/((2*h1+h0)/d0+(h1+2*h0)/d1)};
   for(const q in k[i][1]){const v=(2*u3-3*u2+1)*k[i][1][q]+(u3-2*u2+u)*d*sl(q,i)+(3*u2-2*u3)*k[i+1][1][q]+(u3-u2)*d*sl(q,i+1);p[q]=lp(p[q],lp(s.fr[q],v,a),w)}return w};
- return{MV,s,play(n){s.m=MV[n];s.n=n;s.t=0;if(s.m&&s.m.fl)s.fr={...s.last};return s.m},stop(){s.m=null},
-  step(dt,o){const p=base(o);let w=0;s.spin=0;if(s.m){s.t+=dt;const m=s.m;if(s.t>=m.d&&!m.hold){s.m=null}else{const t=Math.min(s.t,m.d);if(m.fl)w=flow(p,m,t);else{const [A,B,e]=key(m,t);w=Math.min(sm(0,m.wi,t),m.wo>.02?1-sm(m.d-m.wo,m.d,t):1);const ks=new Set([...Object.keys(A),...Object.keys(B)]);for(const q of ks){const a=q in A?A[q]:p[q],b=q in B?B[q]:p[q];p[q]=lp(p[q],lp(a,b,e),w)}}if(m.spin)s.spin=m.spin*(m.sw?sm(...m.sw,t):sm(.08,.9,t/m.d))}}
+ return{MV,s,cad:u=>GAIT(u,big).cad,play(n){s.m=MV[n];s.n=n;s.t=0;if(s.m&&s.m.fl)s.fr={...s.last};return s.m},stop(){s.m=null},
+  step(dt,o){const p=base(o),own={};let w=0;s.spin=0;if(s.m){s.t+=dt;const m=s.m;if(s.t>=m.d&&!m.hold){s.m=null}else{const t=Math.min(s.t,m.d);if(m.fl){w=flow(p,m,t);for(const q of FEET)if(q in m.k[0][1])own[q]=w}else{const [A,B,e]=key(m,t);w=Math.min(sm(0,m.wi,t),m.wo>.02?1-sm(m.d-m.wo,m.d,t):1);const ks=new Set([...Object.keys(A),...Object.keys(B)]);for(const q of ks){const a=q in A?A[q]:p[q],b=q in B?B[q]:p[q];p[q]=lp(p[q],lp(a,b,e),w);own[q]=w}}if(m.spin)s.spin=m.spin*(m.sw?sm(...m.sw,t):sm(.08,.9,t/m.d))}}
+   // steps are carried straight over, or the easing below would drag his feet along the ground
+   for(const q of FEET){s.last[q]+=(ft[q]-(fo[q]||0))*(1-(own[q]||0));fo[q]=ft[q]}
    // ease between frames so nothing snaps
    const kk=1-Math.exp(-dt*(s.m?s.m.fl?90:34:20));for(const q of K){const d=p[q]-s.last[q];p[q]=s.last[q]+d*(s.m&&s.t<.02?.5:kk)}
    s.nb-=dt;if(s.nb<0){s.bl=1;s.nb=2+Math.random()*3}if(s.bl>0)s.bl=Math.max(0,s.bl-dt/.17);s.mo=damp(s.mo,s.talk>0?Math.max(0,S(o.t*13)*.6+S(o.t*8.3)*.5):0,20,dt);s.talk-=dt;M.U.bk.value=s.bl>0?S(PI*(1-s.bl)):0;M.U.mo.value=s.mo;

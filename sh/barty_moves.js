@@ -34,7 +34,7 @@ function actor(){const cur=mk({}),s={m:'stand',t:0,ph:0,from:mk({}),b:1,sp:0,T:0
    if(s.m!='walk')for(const a of['l','r']){const d=Math.hypot(p[a+'fx']-s.last[a+'fx'],p[a+'fz']-s.last[a+'fz'],(p[a+'fw']-s.last[a+'fw'])*.1);if(d>.0008)p[a+'fy']+=.022*sin(Math.PI*s.b)}}
   if(s.look){s.lk=(s.lk||0)+(cl(s.look[0],-1.05,1.05)-(s.lk||0))*(1-Math.exp(-dt*5));s.lp=(s.lp||0)+(cl(s.look[1],-.4,.4)-(s.lp||0))*(1-Math.exp(-dt*5));if(s.m!='guard'&&s.m!='bow'){p.hy=p.hy*.35+s.lk*.78;p.cy+=s.lk*.18;p.hx+=s.lp*.8}}
   s.nb-=dt;if(s.nb<0){s.bl=1;s.nb=Math.random()<.18?.28:2+Math.random()*3.6}if(s.bl>0)s.bl=Math.max(0,s.bl-dt/.17);p.blink=sin(Math.PI*cl(1-s.bl,0,1))*(s.bl>0?1:0);
-  const tk=p.talk?Math.max(0,sin(s.T*13.)*.6+sin(s.T*8.3+1)*.5)*(.55+.45*sin(s.T*2.1)):0;s.mo=(s.mo||0)+(tk-(s.mo||0))*(1-Math.exp(-dt*22));p.mouth=s.mo;
+  const tk=p.talk?Math.max(0,sin(s.T*13.)*.6+sin(s.T*8.3+1)*.5)*(.55+.45*sin(s.T*2.1)):0;s.mo=(s.mo||0)+(Math.min(1,tk*1.6)-(s.mo||0))*(1-Math.exp(-dt*22));p.mouth=s.mo;
   Object.assign(s.last,p);return p};
  return{s,go,step}}
 return{F,DUR,actor}};

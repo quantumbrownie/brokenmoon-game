@@ -102,7 +102,9 @@ Rocks out of view are left out of each picture by `sh/rocks.js`. A new lot of ro
 
 Shots, guns, hits, missiles and explosions share the four lamps every hull and rock already answers to (`sh/marks.js`, `glowAdd`), and shots leave scorch marks (`scorch`), boxes laid over the picture's depth, so they fit any shape. Long Dusk has its own in `tp/src/marks.js`: up to six lights added in `haze()`, scorch marks, and footprints where a place has `prints` above 0. `LOOK.glow` and `LOOK.marks`, or `FXO.glow` and `FXO.marks` in Long Dusk, turn them off.
 
-Faces (blinks, the glint and depth in the eyes, glow on skin, shine in hair) are in `tp/src/faces.js` for all three games. A new or changed head needs its line in `EYES` measured again: `node tp/face/measure.js` draws the pictures to read it from. `FACEON.value` (`LOOK.faces`) turns it off.
+Feet stay where they land. `GAIT` in `tp/src/anim.js` (the men, on foot and at home), `STEP` in `tp/src/bots.js` (robots) and `herdGait` in `tp/src/herd.js` (baskers) turn a speed into how long a foot is down, how far the body goes over it and how fast the legs go round. The three belong together: change one alone and the feet slide, and the check fails.
+
+Faces (blinks, the glint and depth in the eyes, glow on skin, shine in hair, lips that part when they talk) are in `tp/src/faces.js` for all three games. A new or changed head needs its line in `EYES` measured again: `node tp/face/measure.js` draws the pictures to read it from. `FACEON.value` (`LOOK.faces`) turns it off.
 
 The four stars on the way to the Last Orders (Ran, Spares, Boomerang and Vega) each have a sky of their own. `LKS` in `sh/skies.js` holds their settings and what stands in space there; the sky itself is drawn in `sh/atstar.js`. The same settings are used for the mission and for the Rookery parked there.
 

@@ -37,7 +37,7 @@ void main(){float L=length(w-cam),fd=(1.-smoothstep(26.,44.,L))*k.z;if(fd<.01)di
  // only ground that would take a print: wet sand, salt and snow
  const soft=()=>PLACE.prints||0,dry=(x,z)=>hgt(x,z)>.03,film=(x,z)=>PLACE.film&&hgt(x,z)>-.12;// film: water so thin that a boot reaches the salt under it, where a print shows and then fills in again
  let side=0;
- return{o,put,foot(x,z,yaw,v=1){const s=soft(),w=!dry(x,z);if(!s||w&&!film(x,z))return;side^=1;const d=side?.13:-.13;put(x+Math.cos(yaw)*d,z-Math.sin(yaw)*d,.125,.235,yaw,side+(w?4:0),s*Math.min(1,.7+v*.05))},
+ return{o,put,foot(x,z,yaw,v=1,sd=null){const s=soft(),w=!dry(x,z);if(!s||w&&!film(x,z))return;side=sd==null?side^1:sd;const d=side?.13:-.13;put(x+Math.cos(yaw)*d,z-Math.sin(yaw)*d,.125,.235,yaw,side+(w?4:0),s*Math.min(1,.7+v*.05))},
   // a robot's foot: rounder and deeper
   pad(x,z,yaw,r){const s=soft();if(s&&dry(x,z))put(x,z,r,r*1.15,yaw,0,s)},
   scorch(x,z,r,k=1){if(dry(x,z))put(x,z,r,r,rnd(TAU),2,k)},

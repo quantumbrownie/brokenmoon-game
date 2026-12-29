@@ -534,7 +534,7 @@ const dusk = (place, hero) => async page => {
     return 'ok';
   });
   want(st === 'ok', 'fight stopped in state ' + st);
-  if (place === 'dusk') await effects(page);
+  if (place === 'dusk') { await effects(page); await steps(page); }
   if (place === 'storm') await walkable(page);
   if (place === 'market') await lunges(page);
   if (await page.evaluate(() => !!PLACE.herds)) await herd(page);
@@ -558,6 +558,38 @@ const walkable = async page => {
     return out;
   });
   want(!stuck.length, 'cannot walk ' + stuck.join('; '));
+};
+
+// a foot on the ground stays where it is, guns point where they shoot, the Bailiff warns before a shove, and the red of a hit fades even when it was the last one
+const steps = async page => {
+  const r = await page.evaluate(() => {
+    const bad = [], still = (nm, S, v, share) => {
+      const q = [];
+      for (let i = 1; i < S.length; i++) S[i].forEach((a, k) => { const c = S[i - 1][k]; q.push([a.y + c.y, Math.hypot(a.x - c.x, a.z - c.z) * 60]); });
+      q.sort((a, b) => a[0] - b[0]); const k = q.slice(0, q.length * share | 0), s = k.reduce((a, b) => a + b[1], 0) / k.length / v;
+      if (!(s < .22)) bad.push(`${nm}'s feet slide ${Math.round(s * 100)}% of the way`);
+    };
+    const clear = () => { start(0, 1); G.zone = PATH.length; G.act = false; BOTS.length = SH_.length = 0; IN.k = {}; IN.fire = 0; [P.p.x, P.p.z] = PATH[0]; P.yaw = 0; P.pit = 0; };
+    clear();
+    let S = []; IN.k = { KeyW: 1 };
+    for (let i = 0; i < 90; i++) { P.p.x = PATH[0][0]; const z = P.p.z; tick(1 / 60); if (i > 45) { HR.g.updateMatrixWorld(true); S.push(['footL', 'footR'].map(n => V3().copy(HR.rg.gp[HR.rg.ID[n]]).applyMatrix4(HR.g.matrixWorld))); } }
+    still(P.id, S, Math.hypot(P.v.x, P.v.z), GAIT(P.sf / HR.g.scale.x, P.id === 'moss' ? 1 : 0).st * .5);
+    for (const ty of ['skit', 'troo', 'bulk']) {
+      clear(); P.inv = 1e9; const b = spawn(ty, P.p.x, P.p.z + 25, { pods: 0 }); b.fy = 0; b.st = 'go'; b.rg = 1; b.yaw = Math.PI; S = []; let v = 0;
+      for (let i = 0; i < 90; i++) { b.cd = 99; tick(1 / 60); if (i < 45) continue; v += Math.hypot(b.vx, b.vz) / 45; const f = []; drawBot(b, G.t, (n, M) => { if (n === (ty === 'bulk' ? 'limb' : 'shin')) f.push(V3(0, -1, 0).applyMatrix4(M)); }); S.push(ty === 'bulk' ? [f[1], f[5]] : f); }
+      still(b.d.n, S, v, botGait(b).st * .6);
+    }
+    clear(); IN.fire = 1; let g = 9;
+    for (let i = 0; i < 60; i++) { tick(1 / 60); if (i < 20) continue; const h = V3().copy(HR.rg.gp[HR.rg.ID.handL]).applyMatrix4(HR.g.matrixWorld), d = V3().subVectors(HR.wp.gun[0].tip, h); g = Math.min(g, Math.abs(d.y / d.length())); }
+    if (g > .12) bad.push(`the gun points ${Math.round(g * 57)} degrees off`);
+    clear(); P.inv = 0; const b = spawn('troo', P.p.x, P.p.z + 1.6, { pods: 0 }); b.fy = 0; b.st = 'go'; b.cd = .5; let up = -1, hit = -1; const hp = P.hp;
+    for (let i = 0; i < 90 && hit < 0; i++) { tick(1 / 60); if (b.st === 'shove' && up < 0) up = i; if (P.hp < hp) hit = i; }
+    if (hit < 0 || hit - up < 15) bad.push(`the Bailiff shoves ${hit - up} frames after it draws back`);
+    P.inv = 0; hurtMe(9999, { x: 0, z: 0 }); for (let i = 0; i < 60; i++) tick(1 / 30);
+    if (HR.U.hurt.value > .05) bad.push('a beaten man stays red');
+    return bad;
+  });
+  want(!r.length, r.join('; '));
 };
 
 // a Snip that lunges at someone standing still has to reach them
