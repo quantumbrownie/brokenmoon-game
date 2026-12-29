@@ -2798,32 +2798,40 @@ const d0=draw;draw=function(){if(EN.id!='worm'||G.mode=='home'||G.mode=='hang'||
 const c1=camera;camera=function(dt){c1(dt);if(EN.id!='worm'||!me||me.dead||!(G.wp_==3||G.wp_==4&&G.mode=='clear'&&(G.lb-=dt)>0))return;const n=v3(me.x,me.y,me.z).sub(MID).normalize(),s=v3(0,1,0).cross(n).normalize(),pt_=cam.aspect<1;cam.position.set(me.x,me.y,me.z).addScaledVector(n,pt_?34:25).addScaledVector(s,pt_?3:9);cam.position.y+=4;cam.up.set(0,1,0);cam.lookAt(_a.set(me.x,me.y,me.z).lerp(MID,.4));cam.fov=pt_?74:58;cam.updateProjectionMatrix();cam.updateMatrixWorld()};
 // things you haven't got to yet aren't marked
 const o0=over;over=function(){if(!wOn()){o0();return}const h=ships.filter(e=>!e.hid&&e.wv&&(e.hold||e.far&&!WH_.out));for(const e of h)e.hid=1;o0();for(const e of h)e.hid=0;wMap()}}
-// ---- a small drawing of the wormhole in the corner: the slice of space you're flying in, bent into a shape you can see. Home is at the top. The arrow is you, the solid line is the way you came, and the dashed one is straight on
-const WMP={S:3.6,z:null,f:0,g:0,tr:[],e:v3(),n:v3()};
-function wMapStep(n0){const W=WH_,P=WMP,n=W.at.n;if(!P.tr.length){P.e.set(1,0,0).applyQuaternion(W.Q);P.f=P.g=0}
+// ---- a small drawing of the wormhole in the corner: the slice of space you're flying in, bent into a shape you can see. Home is at the top. The solid arrow is you and the dashed line is straight on. Dots are raiders, open squares are freighters and diamonds are what you're there for
+// the hole and its mouths are to scale. Further out the sheets are drawn in, more the further they go, or the hole would be a speck in the middle
+const WMP={E:WTA+13.5,z:null,f:0,g:0,on:0,e:v3(),h:v3(),n:v3()},wMr=r=>r<1.7?r:1.7+1.3*Math.log(1+(r-1.7)/1.3);
+function wMapStep(n0){const W=WH_,P=WMP,n=W.at.n;if(!P.on){P.on=1;P.e.set(1,0,0).applyQuaternion(W.Q);P.h.copy(P.e);P.f=P.g=0}
  // e points round the hole in the slice, and turns with you. It never flips, so the drawing doesn't either
  wtv.copy(n).sub(n0);const s=wtv.length();if(s>1e-6){wtv.divideScalar(s);const k=wtv.dot(P.e)<0?-1:1;P.f+=k*2*Math.asin(Math.min(1,s/2));P.e.copy(wtv).multiplyScalar(k)}
  P.e.addScaledVector(n,-P.e.dot(n));if(P.e.lengthSq()<1e-8)P.e.set(n.z,0,-n.x);P.e.normalize();
- const L=P.tr[P.tr.length-1],l=W.at.l;if(!L||Math.hypot(l-L[0],P.f-L[1])>.05){P.tr.push([l,P.f]);if(P.tr.length>500)P.tr.shift()}}
-function wMap(){const W=WH_,P=WMP,E=WTA+P.S;if(!G||G.mode!='play'&&G.mode!='clear'||me.dead||W.k<.05)return;P.o=(P.o??1)+((VW<VH&&+$('say').style.opacity?0:1)-(P.o??1))*.12;if(P.o<.02)return;if(!P.z){P.z=[0];for(let i=1;i<=200;i++){const d=wRad1((i-.5)/200*E);P.z.push(P.z[i-1]+Math.sqrt(Math.max(0,1-d*d))*E/200)}}
+ // everyone else is placed by a slower copy of it, so they don't jump when you turn
+ P.h.lerp(P.e,.04);P.h.addScaledVector(n,-P.h.dot(n));if(P.h.lengthSq()<1e-6)P.h.copy(P.e);P.h.normalize()}
+function wMap(){const W=WH_,P=WMP,E=P.E;if(!G||G.mode!='play'&&G.mode!='clear'||me.dead||W.k<.05)return;P.o=(P.o??1)+((VW<VH&&+$('say').style.opacity?0:1)-(P.o??1))*.12;if(P.o<.02)return;if(!P.z){P.z=[0];for(let i=1;i<=400;i++){const m=(i-.5)/400*E,d=wRad1(m);P.z.push(P.z[i-1]+Math.sqrt(Math.max(0,1-d*d))*E/400/(1+Math.max(0,wRad(m)-1.7)/1.3))}}
  // on the right below what the crew say on an upright phone, where the thumbs are at the bottom (it makes way for a title), and bottom left everywhere else
- const up=VW<VH,H=up?Math.min(120,VH*.17):Math.min(168,VH*.25),k=H/(2.35*P.z[200]),cx=up?VW-26-wRad(E)*k:20+wRad(E)*k,cy=up?206+H/2:VH-18-H/2,sq=W.R/WR0;
- P.g+=(P.f-P.g)*.06;const g=P.g-.7,ct=Math.cos(.38),st=Math.sin(.38),at=(l,f)=>{const m=Math.min(E,Math.abs(l)),i=Math.min(199,m/E*200|0),z=(P.z[i]+(P.z[i+1]-P.z[i])*(m/E*200-i))*(l<0?1:-1),r=wRad(m)*sq,d=r*Math.cos(f-g);return[cx+r*Math.sin(f-g)*k,cy+(d*st-z*ct)*k,d]};
- const path=(a,al,w)=>{X.globalAlpha=al*P.o;X.lineWidth=w;X.beginPath();a.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.stroke()};
+ const up=VW<VH,ct=Math.cos(.38),st=Math.sin(.38),R=wMr(wRad(E)),Z=P.z[400],k=Math.min((up?Math.min(150,VW*.36):Math.min(210,VW*.2))/(2*R),(up?VH*.24:VH*.3)/(2*(Z*ct+R*st))),H=2*(Z*ct+R*st)*k,cx=up?VW-14-R*k:20+R*k,cy=up?200+H/2:VH-18-H/2,sq=W.R/WR0;
+ P.g+=(P.f-P.g)*.06;const g=P.g-.7,at=(l,f)=>{const m=Math.min(E,Math.abs(l)),i=Math.min(399,m/E*400|0),z=(P.z[i]+(P.z[i+1]-P.z[i])*(m/E*400-i))*(l<0?1:-1),r=wMr(wRad(m)*sq),d=r*Math.cos(f-g);return[cx+r*Math.sin(f-g)*k,cy+(d*st-z*ct)*k,d]};
  X.save();X.strokeStyle=X.fillStyle='#fff';X.lineJoin=X.lineCap='round';
+ const ring=(l,near)=>{let a=at(l,0);for(let j=1;j<=36;j++){const b=at(l,j*TAU/36);if(a[2]+b[2]>0==near){X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1])}a=b}};
  // the near side is a bit brighter than the far side
- const wire=(near,al)=>{X.globalAlpha=al*P.o;X.lineWidth=.8;X.beginPath();const seg=(a,b)=>{if(a[2]+b[2]>0==near){X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1])}};
-  for(let i=0;i<=14;i++){const l=-E+2*E*i/14;let a=at(l,0);for(let j=1;j<=28;j++){const b=at(l,j*TAU/28);seg(a,b);a=b}}for(let j=0;j<12;j++){const f=j*TAU/12;let a=at(-E,f);for(let i=1;i<=28;i++){const b=at(-E+2*E*i/28,f);seg(a,b);a=b}}X.stroke()};wire(false,.28);wire(true,.6);
- const l=W.at.l,ins=q=>Math.abs(q[0])<E;let run=[];for(const q of[...P.tr,[l,P.f]]){if(ins(q))run.push(at(...q));else{if(run.length>1)path(run,.9,1.5);run=[]}}if(run.length>1)path(run,.9,1.5);
+ const LS=P.ls||(P.ls=[0,.35,.7,1].map(x=>x*WTA).concat([.7,1.5,2.6,4.2,6.4,9.4,13.5].map(x=>WTA+x)).flatMap(l=>l?[l,-l]:[0])),wire=(near,al)=>{X.globalAlpha=al*P.o;X.lineWidth=.8;X.beginPath();for(const l of LS)ring(l,near);
+  for(let j=0;j<12;j++){const f=j*TAU/12;let a=at(-E,f);for(let i=1;i<=44;i++){const u=i/22-1,b=at(u*Math.abs(u)*E,f);if(a[2]+b[2]>0==near){X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1])}a=b}}X.stroke()};wire(false,.22);wire(true,.45);
  // straight on from your nose
- const F=fwd(me,wtv).applyQuaternion(W.Q),a0=Math.atan2(F.dot(P.e),F.dot(W.at.n)),o={l,f:0,a:Math.abs(a0)},s0=a0<0?-1:1,A=[];let f=P.f;for(let i=0;i<90;i++){if(ins([o.l]))A.push(at(o.l,f));else if(A.length)break;WGEO.go(o.l,o.a,.16,o);f+=s0*o.f}
- if(A.length>1){X.setLineDash([2,4]);path(A,.75,1.2);X.setLineDash([])}
- const h=1e-2,p=at(l,P.f),q=at(l+Math.cos(a0)*h,P.f+Math.sin(a0)*h/wRad(l)),t=Math.abs(l)<E?Math.atan2(q[1]-p[1],q[0]-p[0]):l<0?PI/2:-PI/2;X.globalAlpha=P.o;X.translate(p[0],p[1]);X.rotate(t);X.beginPath();X.moveTo(8,0);X.lineTo(-5,-4.5);X.lineTo(-5,4.5);X.closePath();X.fill();X.restore()}
+ const l=W.at.l,F=fwd(me,wtv).applyQuaternion(W.Q),a0=Math.atan2(F.dot(P.e),F.dot(W.at.n)),o={l,f:0,a:Math.abs(a0)},s0=a0<0?-1:1,A=[];let f=P.f;for(let i=0;i<100;i++){if(Math.abs(o.l)<E)A.push(at(o.l,f));else if(A.length)break;const d=.16+.06*Math.max(0,Math.abs(o.l)-WTA);WGEO.go(o.l,o.a,d,o);f+=s0*o.f}
+ if(A.length>1){X.globalAlpha=.75*P.o;X.lineWidth=1.2;X.setLineDash([2,4]);X.beginPath();A.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.stroke();X.setLineDash([])}
+ // everyone else, and what you're there for
+ const spot=c=>at(c.l,P.f+Math.atan2(c.n.dot(P.h),c.n.dot(W.at.n))),dia=(p,r)=>{X.beginPath();X.moveTo(p[0],p[1]-r);X.lineTo(p[0]+r,p[1]);X.lineTo(p[0],p[1]+r);X.lineTo(p[0]-r,p[1]);X.closePath();X.stroke()};X.lineWidth=1.5;
+ for(const e of ships)if(e!=me&&e.team&&e.wv&&!e.dead&&!e.gone&&e.ty!='anchor'){const p=spot(e.wv.c);X.globalAlpha=(p[2]>0?1:.7)*P.o;X.beginPath();X.arc(p[0],p[1],e.ty=='brute'?3:2.2,0,TAU);X.fill()}
+ for(const e of G.cv||[])if(e.wv&&!e.dead&&!e.gone){const p=spot(e.wv.c);X.globalAlpha=(p[2]>0?1:.7)*P.o;X.strokeRect(p[0]-2.8,p[1]-2.8,5.6,5.6)}
+ X.globalAlpha=P.o;for(const e of G.an||[])if(e.wv&&!e.dead&&!e.gone)dia(spot(e.wv.c),4.5);
+ // with a place to get to it's a diamond there. When it's the hole itself, the ring you have to get past lights up
+ if(G.hm&&!G.hm.off){if(G.hm.wc)dia(spot(G.hm.wc),4.5);else{const q=l>WTA?-WTA:WTA;X.beginPath();ring(q,true);ring(q,false);X.stroke()}}
+ const h=1e-2,q0=at(l,P.f),q=at(l+Math.cos(a0)*h,P.f+Math.sin(a0)*h/wRad(l)),t=Math.abs(l)<E-h?Math.atan2(q[1]-q0[1],q[0]-q0[0]):l<0?PI/2:-PI/2;X.globalAlpha=P.o;X.translate(q0[0],q0[1]);X.rotate(t);X.beginPath();X.moveTo(8,0);X.lineTo(-5,-4.5);X.lineTo(-5,4.5);X.closePath();X.fill();X.restore()}
 // ---- the job
 MD.anchor=()=>{const k=new Kit().C(4,6,46,0,0,8,BK,0,14,PI/2).O(15,1.6,0,0,-18,'#b9a8ff',3.4,0,48,8).O(18.5,1.5,0,0,-18,BN,0,0,48,8).S(4.4,0,0,-18,'#e6deff',4);for(let i=0;i<3;i++){const a=i*TAU/3+PI/2,c=Math.cos(a),s=Math.sin(a);k.B(2.4,17,3,c*10,s*10,-14,BN,0,0,0,a-PI/2);k.B(1.4,22,8,c*15,s*15,22,'#3a4152',0,0,0,a-PI/2).B(.8,18,5,c*15,s*15,22.4,'#5a4a9a',.6,0,0,a-PI/2)}for(let i=0;i<5;i++)k.O(6.4,.9,0,0,-6+i*7,i%2?LG:'#4a4d52',i%2?1.6:0,0,24,6);return k.C(7,7,8,0,0,33,BN,0,10,PI/2).S(2,0,8,33,'#ff4030',3,null,8)};
 TY.anchor={hp:360,r:19};OBT.anchor=1;
 const wBeams=()=>{const W=WH_,L=(G.an||[]).filter(e=>!e.dead&&!e.gone&&e.wv);W.bm=W.bm||[];if(L.length||W.bm.length)while(W.bm.length<3){const m=new T.Mesh(beamG,new T.MeshBasicMaterial({color:new T.Color(1.5,1.1,3.4),transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false}));m.frustumCulled=false;m.layers.set(1);SC.add(m);W.bm.push(m)}W.bm.forEach((m,i)=>{const e=L[i];m.visible=!!e&&W.at.l>0;if(!m.visible)return;const a=wTo(W.cc,W.cq,e.wv.c,{}).p.clone().add(cam.position),b=wTo(W.cc,W.cq,{l:WTA+.15,n:e.wv.c.n},{}).p.clone().add(cam.position);m.position.copy(a);m.lookAt(_a.copy(a).multiplyScalar(2).sub(b));const w=1.1+.35*Math.sin(clock*9+i*2);m.scale.set(w,w,a.distanceTo(b))})};
-const wEnd=()=>{const W=WH_;for(const m of W.bm||[])m.visible=false;for(const g of W.ec||[])SC.remove(g.m);Object.assign(W,{at:null,cc:null,ec:null,R:WR0,k:1,off:0,been:0,out:0,in_:0,rk:0,side:0});WMP.tr.length=0;MID.set(0,0,0);G.an=null;if(EN.id=='worm')G.lh=0};
+const wEnd=()=>{const W=WH_;for(const m of W.bm||[])m.visible=false;for(const g of W.ec||[])SC.remove(g.m);Object.assign(W,{at:null,cc:null,ec:null,R:WR0,k:1,off:0,been:0,out:0,in_:0,rk:0,side:0});WMP.on=0;MID.set(0,0,0);G.an=null;if(EN.id=='worm')G.lh=0};
 // ---- the jobs
 const wLead=()=>G.cv.filter(s=>!s.dead&&!s.gone),WE=MS.length;MS.push({n:'Through Traffic',s:'Three freighters, one wormhole. See them through it',ic:5,w:'worm',at:[0,60,1180],par:190,lv:2.2,wv:1,r:[],stay:1,br:[],
  in:[['odell','Three freighters want to go through that. Nobody’s taken freighters through one before.'],['barty','Then somebody has to go with them. How do I look? Heroic?'],['saffi','You can check. In the middle, light goes all the way round. Look sideways and you’ll see your own ship. It’s a slimming angle.']],out:['iko','Three freighters, two skies, no scratches. I’m counting the scratches as none.'],
