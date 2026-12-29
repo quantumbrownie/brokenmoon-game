@@ -298,7 +298,7 @@ const unlocking = async page => {
   const look = () => page.evaluate(() => { __g.home('missions'); const B = [...document.querySelectorAll('#hm .ms')]; return { shut: B.filter(b => b.disabled).length, names: B.filter(b => !b.disabled).map(b => b.querySelector('b').textContent), twice: B.length - new Set(B.map(b => b.querySelector('b').textContent)).size, all: __g.SAVE.all, rook: __g.SAVE.rook, sid: __g.SID, scrap: __g.SAVE.scrap, pilot: __g.SAVE.pilot, ships: __g.FLEET.list.filter(s => __g.shipOpen(s.id)).length, n: __g.FLEET.list.length }; });
   const flip = () => page.evaluate(() => { __g.home('settings'); document.querySelector('#hm [aria-label="Unlock everything"] [aria-pressed=false]').click(); });
   const a = await look();
-  want(a.all && !a.shut && a.names.length === 26 && !a.twice && a.ships === a.n && a.sid === 'orrery' && a.pilot === 'finch' && a.scrap === 77, 'an old save lost something: ' + JSON.stringify(a));
+  want(a.all && !a.shut && a.names.length === 28 && !a.twice && a.ships === a.n && a.sid === 'orrery' && a.pilot === 'finch' && a.scrap === 77, 'an old save lost something: ' + JSON.stringify(a));
   want(a.rook === 'rookery', 'a missing Rookery was not replaced');
   await flip();
   const b = await look();
@@ -309,6 +309,44 @@ const unlocking = async page => {
   await page.evaluate(() => { __g.home('map'); });
   await page.waitForFunction(() => window.__sm, null, { polling: 100 });
   await flip(); const d = await look(); want(d.all && !d.shut, 'the switch does not go back on');
+};
+// the wormhole: straight lines through it come out where they should, a shot from home reaches the far side, nothing jumps as you fly through, both jobs can be won, and everything is put back afterwards
+const wormhole = async page => {
+  await shipReady(page);
+  const r = await page.evaluate(() => {
+    const g = __g, w = __worm, W = w.W, out = [], step = n => { for (let i = 0; i < n; i++) g.step(1 / 30); };
+    window.__nocine = 1; g.start(5); const rocks = g.RKS.length;
+    g.start(w.WM); step(40); g.JP.length = 0;
+    // the line between two spots, followed step by step, has to end at the second one
+    let off = 0;
+    for (let i = 0; i < 300; i++) { const a = (i * .37 % 1 - .5) * 16, b = (i * .61 % 1 - .5) * 16, f = .02 + i / 300 * 3, o = w.WGEO.line(a, b, f, {}), e = w.WGEO.go(a, o.a, o.s, {}); off = Math.max(off, Math.hypot(e.l - b, e.f - f)); }
+    if (!(off < .05)) out.push('straight lines miss by ' + off.toFixed(3));
+    // an anchor on the far side, shot at from home
+    const m = g.me, an = g.G.an[2], hp = an.hp; w.put(0, 0, 0, 120); g.ships.splice(0, 99, m, an); g.step(1 / 600);
+    for (let i = 0; i < 80; i++) { const x = an.x - m.x, y = an.y - m.y, z = an.z - m.z, d = Math.hypot(x, y, z); if (i < 5) g.shots.push({ x: m.x, y: m.y, z: m.z, vx: x / d * 640, vy: y / d * 640, vz: z / d * 640, l: 1.15, team: 0, dmg: 5, o: m }); m.vx = m.vy = m.vz = 0; m.sp = 0; m.iv = 9; g.step(1 / 60); }
+    if (!(an.hp < hp)) out.push('a shot through the wormhole missed');
+    // all the way through, watching for a jump in the picture
+    const c = document.getElementById('g'), gl = c.getContext('webgl2'), N = 4 * c.width * c.height; let a = new Uint8Array(N), b = new Uint8Array(N), last = 0, side = 0;
+    w.put(0, 20, 12, 95); w.aim(); m.sp = 92; g.ships.splice(0, 99, m); g.msls.length = g.shots.length = 0; g.cam.fov = 62;
+    for (let i = 0; i < 70; i++) {
+      g.G.shake = 0; m.iv = 9; m.bo = false; g.step(1 / 15); g.G.shake = 0; g.draw(); gl.readPixels(0, 0, c.width, c.height, gl.RGBA, gl.UNSIGNED_BYTE, b);
+      let d = 0; for (let k = 0; k < N; k++) d += Math.abs(a[k] - b[k]); d /= N; [a, b] = [b, a];
+      if (i > 2 && d > last * 2 + 4) out.push(`the picture jumped at ${W.at.l.toFixed(2)} (${last.toFixed(1)} to ${d.toFixed(1)})`); last = d; side = W.side;
+    }
+    if (side !== 1 || W.at.l < w.TA) out.push('did not get through: ' + W.at.l);
+    // the last anchor goes, and then home
+    g.G.wp_ = 1; g.G.an = []; step(2); if (g.G.wp_ !== 2) out.push('it did not start to close');
+    w.put(0, 0, 0, 150); step(2); if (g.G.wp_ !== 3) out.push('getting home did not count');
+    for (let i = 0; i < 200 && g.G.mode === 'play'; i++) step(1);
+    if (g.G.mode !== 'clear' || !(g.SAVE.xm && g.SAVE.xm.worm[0])) out.push('it was not won');
+    // the freighters, with nobody shooting at them
+    g.start(w.WE); g.JP.length = 0; for (let i = 0; i < 4500 && g.G.mode === 'play'; i++) { for (const e of g.ships) if (e.team) { e.dead = e.gone = 1; } g.me.iv = 9; step(1); }
+    if (g.G.mode !== 'clear' || !g.SAVE.xm.esc[0]) out.push('the freighters did not get there: ' + g.G.obj);
+    if ((g.SAVE.lo || {}).at) out.push('it moved Last Orders on');
+    g.start(5); if (g.RKS.length !== rocks) out.push('rocks went missing elsewhere'); if (w.MID.length()) out.push('the middle of the map did not go back');
+    return out;
+  });
+  want(!r.length, r.join('; '));
 };
 
 // one menu: it opens over wherever you are and closes back to the same spot.
@@ -705,6 +743,15 @@ const shipGpu = async page => {
       if (__g.ren.errors) { out.push(`${__g.ren.errors} WebGPU errors in ${what}`); __g.ren.errors = 0; }
     };
     __g.hangar(); await drawn('the ship view', 10);
+    document.getElementById('hf').click(); __g.start(7); await drawn('a mission', 90);
+    // the wormhole from both sides. The mouth shows another sky, so its middle must not be one flat colour
+    __g.start(__worm.WM); await drawn('the wormhole', 60);
+    const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'), v = new THREE.Vector3().project(__g.cam), g = document.getElementById('g');
+    __g.draw(); x.drawImage(g, (v.x * .5 + .5) * g.width - 6, (.5 - v.y * .5) * g.height - 6, 12, 12, 0, 0, 12, 12);
+    const px = x.getImageData(0, 0, 12, 12).data; let lo = 255, hi = 0; for (let i = 0; i < px.length; i += 4) { lo = Math.min(lo, px[i + 2]); hi = Math.max(hi, px[i + 2]); }
+    if (hi - lo < 12) out.push(`the mouth of the wormhole is one flat colour (${lo} to ${hi})`);
+    __worm.put(0, 20, 12, 60); __worm.W.at.l = -.05; __worm.aim(); __g.me.iv = 9; await drawn('inside the wormhole', 6); __worm.put(1, 20, 12, 200); __worm.aim(); await drawn('the far side of the wormhole', 10);
+    if (!__worm.W.side) out.push('is not on the far side of the wormhole');
     const fade = async v => { document.getElementById('fade').style.opacity = v; await wait(1); };
     window.__change = 1;
     await fade(1); await drawn('the ink coming', 0);
@@ -1037,6 +1084,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Broken Moon: missions', 'bm', missions],
     ['Broken Moon: Barty says Barty’s lines', 'bm', ownLines],
     ['Broken Moon: the story, start to end', 'bm', story],
+    ['Broken Moon: through the wormhole', 'bm', wormhole],
     ['Broken Moon: waking up aboard', 'bm', aboard],
     ['Broken Moon: the unlock switch', 'bm', unlocking],
     ['Broken Moon: one menu', 'bm', oneMenu],

@@ -3,7 +3,7 @@
 const LOOK={colour:1,contact:1,soft:1,light:1,mirror:1,steps:1,change:1,rocks:1,glow:1,marks:1,faces:1};
 // film colour. Darks are multiplied by the first colour and lights by the second; then how strong colours are, and how much contrast there is
 const FILM={plain:[[1,1,1],[1,1,1],1,0],
- moon:[[.84,.95,1.16],[1.05,1.0,.93],1.02,.05],prox:[[1.10,.84,.96],[1.06,.97,.92],1.05,.06],j14:[[.96,.92,1.12],[1.07,1.0,.88],.98,.04],hd18:[[.78,.94,1.20],[.98,1.02,1.04],1.06,.07],fault:[[.84,1.02,1.08],[1.08,.98,.90],1.06,.05],slag:[[1.12,.86,.88],[1.08,1.0,.84],1.04,.06],w12:[[1.02,.84,1.16],[1.08,.98,.88],1.05,.06],
+ moon:[[.84,.95,1.16],[1.05,1.0,.93],1.02,.05],prox:[[1.10,.84,.96],[1.06,.97,.92],1.05,.06],j14:[[.96,.92,1.12],[1.07,1.0,.88],.98,.04],hd18:[[.78,.94,1.20],[.98,1.02,1.04],1.06,.07],fault:[[.84,1.02,1.08],[1.08,.98,.90],1.06,.05],slag:[[1.12,.86,.88],[1.08,1.0,.84],1.04,.06],worm:[[.92,.92,1.10],[1.05,1.0,.94],1.05,.05],w12:[[1.02,.84,1.16],[1.08,.98,.88],1.05,.06],
  ships:[[.94,.98,1.07],[1.02,1.0,.97],1.01,.03],bay:[[.82,1.0,1.13],[1.09,1.0,.88],1.06,.05],ring:[[.94,.88,1.20],[.98,1.02,1.03],1.08,.05],street:[[.90,.95,1.14],[1.08,1.01,.90],1.10,.05],night:[[.80,.92,1.24],[1.06,.99,.92],1.04,.05],mant:[[1.0,.96,.92],[1.05,1.0,.92],1.05,.05],inside:[[.92,.98,1.08],[1.06,1.0,.92],1.04,.03]};
 const filmAt=()=>!LOOK.colour?'plain':GIN?'inside':G.mode=='home'?isRing()?'ring':isTown()?TDAY_>.5?'street':'night':isMant()?'mant':'bay':G.mode=='hang'||G.mode=='title'?'ships':FILM[EN.id]?EN.id:'moon';
 let FILMK='';function film(){const u=finM.uniforms,k=filmAt(),f=FILM[k],a=!FILMK||fc<3?1:.05;// one place turns into the next over about a second

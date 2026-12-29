@@ -2,7 +2,7 @@
 // cub is the picture; cuP says where it was taken (w: 1 when there is one); cuC and cuB are the middle and half size of the room, so a wall is reflected where it really stands. No size means open space
 const MIR={rt:null,k:null,n:0};
 back.onBeforeRender=(r,s,c)=>{if(MIR.on)BU.iPV.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).invert()};
-const mirKey=()=>!LOOK.mirror||GIN?null:G.mode=='home'?isTown()?'town'+(TDAY_>.98?1:TDAY_<.02?0:'-'):SAVE.rook+(HLS.id||'')+lsKey():G.mode=='hang'||G.mode=='title'?'ships':'m'+EN.id+(G.run_||0);
+const mirKey=()=>!LOOK.mirror||GIN?null:G.mode=='home'?isTown()?'town'+(TDAY_>.98?1:TDAY_<.02?0:'-'):SAVE.rook+(HLS.id||'')+lsKey():G.mode=='hang'||G.mode=='title'?'ships':'m'+EN.id+(EN.id=='worm'?WH_.side:'')+(G.run_||0);
 function mirror(){const k=mirKey();if(k!=MIR.k){if(!(k=='town-'))U.cuP.value.w=0;MIR.k=k;MIR.n=0}if(!k||k=='town-')return;if(MIR.n<0||++MIR.n<(G.mode=='home'?12:4))return;if(G.mode=='home'&&(hasLight()&&HLS.want||isTown()&&HTS.want)&&MIR.n<600)return;MIR.n=-1;mirShoot()}
 function mirShoot(){const R=MIR.rt||(MIR.rt=new T.WebGLCubeRenderTarget(128,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})),h=G.mode=='home',p=me?tv.set(me.x,me.y,me.z):tv.copy(cam.position),c=new T.CubeCamera(.5,12000,R),hid=[];
  if(h&&hasLight()){p.set(HBP.x,HBP.y+3.2,HBP.z+14);U.cuC.value.set(HBP.x,HBP.y+9.6,HBP.z-14);U.cuB.value.set(34,12.4,62)}else{U.cuB.value.set(0,0,0);if(h)p.y+=isTown()?5:2.5}
