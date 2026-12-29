@@ -81,7 +81,7 @@ How hard the jobs are climbs through each chapter. In space it's each mission's 
 
 The star map draws the wormhole as a bent line between the two places marked `mouth` in `PLACES` (`sh/home.js`). It shows once the wormhole jobs are open (`wormOpen` in `sh/worm.js`).
 
-The black hole in Late Arrivals is `sh/late.js`. Its sky follows each ray of light through curved space (`pre` and `fn` in `WLD.late`, added to the shader in `skyM`), and a black ball in the middle runs the same shader so that ships behind it are hidden. `LTG` lists the ships and the raiders that come with them. A place whose star isn't in `sm/mapdata.js` gives its own position as `xyz` in `PLACES`. `sh/late_pic.js` is its picture on the missions page.
+The wormhole in Late Arrivals is a second, simpler one, in `sh/late.js`. Its sky follows each ray of light through the mouth or round it (`pre` and `fn` in `WLD.late`, added to the shader in `skyM`), and a ball in the middle runs the same shader so that ships behind it or still inside are hidden. `LTG` lists the ships and the raiders that come with them. `sh/late_pic.js` is its picture on the missions page.
 
 Build both games with `bash sm/mk.sh`. Make changes in the source, never in the built pages (`sh/out/index.html`, and `index.html`, `src.html`, `gal.html` and `game.js` in `bm/`): the next build replaces them. The scripts expect the folders under `/home/claude`; `check/check.sh` links them there.
 

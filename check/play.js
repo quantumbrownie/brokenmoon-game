@@ -1259,7 +1259,7 @@ const switching = game => async page => {
   await tap(); await used(!phone, 'switched back');
 };
 
-// Late Arrivals: ten old ships climb out of a black hole, the station is towed clear, and winning opens the ships in the hangar. Then losing the station, and falling in
+// Late Arrivals: ten old ships come out of a wormhole, the station is towed clear, and winning opens the ships in the hangar. Then losing the station, and falling in
 async function lateShips(page) {
   want(await page.evaluate(() => {
     const g = __g, G = g.G, L = __late, out = [], len = p => Math.hypot(p.x, p.y, p.z);
@@ -1327,7 +1327,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Ringfall', 'rf', ringfall],
     ['Broken Moon: flying with a controller', 'bm', padFlight, { width: 160, height: 100 }],
     ['Ringfall: with a controller', 'rf', padRing],
-    ['Broken Moon: the old ships and the black hole', 'bm', lateShips, { width: 160, height: 100 }],
+    ['Broken Moon: the old ships and their wormhole', 'bm', lateShips, { width: 160, height: 100 }],
   ];
   const only = process.argv[2];
   // GitHub's machines are slow, so it runs these parts side by side. dusk is all of Long Dusk
