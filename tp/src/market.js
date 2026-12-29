@@ -119,7 +119,7 @@ gl_FragColor=vec4(c,1.);}`}),o=new T.Mesh(new T.IcosahedronGeometry(1,4),m);o.fr
  W.lamps=halo;HG=g0;return{W,HG:H,COL}}
 return{n:2,br:0,prints:.9,build,field:fieldM,path:PT_,sun:V3(-.42,.72,.55).normalize(),sun2:V3(0,1,0),best:'_market',light:LT,dust:[.42,.48,.60],text:'A street of stalls at the bottom of a crack in the ice. The traders are hiding. The raiders are shopping.',
  wall:(x,y,z)=>y<6&&fieldM(x,z)>1.15,step(){GU.vh.value=RT.height;const c=CAM.position;for(const[o,s]of this.w.W.lod)o.visible=(s.center.distanceTo(c)-s.radius<(PHONE?18:34))==(o.userData.k==1)},
- z:[{w:[[['skit',3]],[['troo',2],['skit',2]]],say:[['Saffi','You\'re in the night market. The traders have all gone under their counters.'],['Saffi','Raiders are helping themselves. Go and explain how paying works.']]},
+ z:[{w:[[['skit',3]],[['troo',2],['skit',2]]],say:[['Saffi','You\'re in the night market. The traders have all gone under their counters.'],['Saffi','Raiders are helping themselves. Go and explain how paying works.'],['Moss','','','If you see a kettle, don\'t shoot near it.']]},
  {w:[[['skit',3],['kite',1]]]},
  {w:[[['troo',3],['skit',2]],[['bulk',1],['kite',3]]],say:[['Finch','Big square ahead. Plenty to hide behind, and most of it is soup.']]},
  {w:[[['troo',2],['skit',3]]]},

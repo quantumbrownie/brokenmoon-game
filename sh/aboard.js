@@ -1,30 +1,30 @@
 // ---------------- the ship as home: you wake up aboard her, fly from the pilot's seat, and come back to the crew ----------------
 // what the crew say when you're back aboard after each job. The last line is usually why the next one matters. Whoever you're playing never talks to themselves: says() hands their line to somebody else
 const WAKE=[['moss','Morning. Well, it’s something. Soup’s on.'],['moss','Odell wants you up in the cockpit. He’s counting raiders again.']],SAID={
- 'First contact':[['odell','Four of them, this close to home. They weren’t lost. They were looking for something.'],['moss','The soup convoy’s due through here in an hour. That’s what they were looking for.']],
- Convoy:[['moss','The soup’s safe. I’ve checked. Twice.'],['odell','One freighter broke off and came down on the Brine flats. Somebody has to walk out there, before the raiders do.']],
- 'Brine flats':[['jun','They knew the route. All of it. Somebody’s passing them orders.'],['iko','Found it. Five relays, hidden inside the broken moon. I can’t reach them from here. You can.']],
+ 'First contact':[['odell','Four, then three more, this close to home. They weren’t lost. They were looking for something.'],['moss','The soup convoy’s due through here in an hour. That’s what they were looking for.']],
+ Convoy:[['moss','The soup’s safe. I’ve checked. Twice.'],['odell','One freighter jumped clear and came down on Long Dusk, out on the Brine flats. Somebody has to walk out there, before the raiders do.']],
+ 'Brine flats':[['moss','The freighter’s crew are all right. They hid behind the soup. It held.'],['jun','They knew the route. All of it. Somebody’s passing them orders.'],['iko','Found it. Five relays, hidden inside the broken moon. I can’t reach them from here. You can.']],
  'Into the moon':[['iko','That’s all five. They can’t hear each other any more.'],['odell','Whoever owned them will send somebody to find out why. Two somebodies, by the look of this.']],
  'The Twins':[['finch','They drifted! Both of them! I’d like lessons.'],['odell','They weren’t on their own. There’s something very large behind them, and it’s slowing down.']],
  'The Leviathan':[['moss','Is everybody all right? Good. The kettle isn’t.'],['moss','It took a hit on that last pass. The part’s gone, and nobody’s made one for forty years.'],['finch','There’s a night market on Long Dusk. If anybody has one, they do.']],
- 'Night market':[['moss','No part. But the lamp seller says there’s a pub with the same kettle.'],['saffi','There is. It’s falling into a star. We ought to hurry.'],['finch','Can we drop some post off on the way? It’s only five parcels.']],
- 'Second Class Post':[['iko','While we’re stopping for things, there’s a scrapyard with a sale on.']],
+ 'Night market':[['moss','No part. I’ve done everything for that kettle. I’ve talked to it.'],['moss','But the lamp seller says there’s a pub with the same one.'],['saffi','There is. It’s falling into a star.']],
+ 'Second Class Post':[['iko','Quick question. How do we all feel about compressors?']],
  'Twenty Per Cent Off':[['jun','That gun you bought. It was tied down because it was on a grave.'],['iko','It was twenty per cent off.'],['jun','The Salvage Choir want it back. They’re waiting out on the salt.']],
- 'Salt sea':[['saffi','Since we’ve stopped again, could somebody hold very still near a star for me?'],['moss','The kettle, Saffi.'],['saffi','It’s on the way. Everything’s on the way.']],
- 'Strictly Looking':[['odell','Three letters came while you were out. All for Barty, and all of them are challenges.']],
- 'An Affair of Honour':[['teo','I may have told some people we’d race them. Just one lap.'],['odell','The pub goes in at midnight.'],['teo','Then it’s a quick lap.']],
+ 'Salt sea':[['iko','I gave the gun back. They sang me a thank you. I didn’t enjoy it.'],['saffi','Since we’ve stopped again, could somebody hold very still near a star for me?'],['moss','The kettle, Saffi.'],['saffi','It’s on the way. Everything’s on the way.']],
+ 'Strictly Looking':[['odell','Barty, there’s a letter for you. It’s from Vega. All it says is ‘noon’.']],
+ 'An Affair of Honour':[['teo','I may have told some people we’d race them. Just one lap.'],['odell','The pub won’t wait, Teo.'],['teo','Then it’s a quick lap.']],
  'Just One Lap':[['moss','That’s her, up ahead. The Last Orders. Her lights are still on.'],['odell','And raiders all over her. Of course there are.']],
  'Last Orders':[['moss','Kettle’s on. Sit down, all of you.'],['odell','The regulars want a favour. There’s an old hauler that has to get past an angry star, and she’d like company.']],
  'The Long Haul':[['jun','Her captain’s seen the raiders’ courier. It carries every address they have.'],['saffi','Hold that thought. There’s a distress call from another big freighter, and nobody aboard will talk to me.']],
  'The Longer Haul':[['saffi','Everyone on that ship is alive. They’ve sent us a tomato.'],['teo','Lovely. Now, the courier. Somebody has to catch something fast, in a ring system? Oh no. How awful.']],
  'Ring Runner':[['iko','I’ve opened the address book. First one on the list is a planet where it rains glass.'],['saffi','Sideways! It rains glass sideways. Also, I’ve lost six probes in there.']],
- 'Glass Rain':[['saffi','Look at this. The probes saw raiders at an old glasshouse, loading up the machines.'],['odell','Nobody robs a greenhouse without a reason. Go and find it.']],
+ 'Glass Rain':[['saffi','Look at this. My probes picked up the raiders’ radio. They’re at an old glasshouse, loading up the machines.'],['odell','Nobody robs a greenhouse without a reason. Go and find it.']],
  Glasshouse:[['iko','They’ve turned those machines into drills. Big ones.'],['ishaan','Three of them are in one planet. I’m told that’s bad for planets.']],
  'Fault Line':[['iko','She’ll hold. But the metal they dug out isn’t there any more.'],['jun','It went to be melted down. I know where. Bring a hat.']],
  Slag:[['odell','All that metal. What for?'],['iko','Something huge. And now they’re collecting balloons to lift it.'],['finch','The storm shelf’s held up by balloons. People live there!']],
- 'Storm shelf':[['finch','They dropped everything and ran. They all ran the same way.'],['odell','That’s our way. They’ve found the Rookery.']],
+ 'Storm shelf':[['finch','They dropped everything and ran. They all ran the same way.'],['odell','That’s our way. We only parked at Proxima because it’s quiet. They’ve found the Rookery.']],
  Uninvited:[['odell','Still here. All of us. I counted.'],['jun','They left in a hurry, and I followed one. I know where they keep the big one.'],['saffi','It’s next to a black hole. No, sorry. It’s carrying a black hole.']],
- Ultimatum:[['saffi','It ate itself! I got the whole thing on film.'],['moss','Everyone’s home. There’s soup.']]};
+ Ultimatum:[['saffi','It ate itself! I got the whole thing on film.'],['iko','The kettle didn’t get a scratch. I’d put armour on it.'],['ishaan','Nobody’s hurt. I’ve checked twice, and now I’ve nothing to do. It’s wonderful.'],['teo','The bookie had us at ninety to one. I’ve bought everybody a tomato.'],['finch','There’s post! Barty, it’s from Marguerite. It says ‘dinner’.'],['barty','I did say after the kettle.'],['jun','The raiders’ radio’s gone quiet. First time all year.'],['odell','That’s all of us. I counted.'],['moss','Then sit down, before it gets cold.']]};
 // ---- the real Longshore: four times the size of the one you fly, big enough for the rooms inside her. She stands on her own legs, with a ramp down to the floor. When she's the ship you fly she has the middle of the hangar; otherwise she waits at the back
 const LSC=4,LSH={g:null,k:''},lsHas=()=>!isTown()&&!isRing()&&!isMant(),lsPad=()=>lsHas()&&SID=='longshore',lsAt=()=>[0,lsPad()?-3:-51],LSR=8.7;// LSR: how far behind her middle the foot of the ramp is
 function lsBuild(){const own=SID=='longshore'&&COL,m=shipM('longshore',own||null),lit=hasLight(),p=m.geometry.attributes.position.array;let lo=0;for(let i=1;i<p.length;i+=3)lo=Math.min(lo,p[i]);const g=new T.Group(),H=2.95-lo*LSC;m.scale.setScalar(LSC);m.position.y=H;m.material.uniforms.ps.value=.55;g.add(m);
@@ -51,7 +51,7 @@ function lsFly(t){const D=me.z-HBP.z;if(lsPad()){LSH.g.position.z=lsAt()[1]+D;co
 const lsHide=()=>{me.m.visible=!lsPad()};
 
 // ---- going aboard. at: 'wake' on the stool with the soup on, 'seat' in the pilot's seat, 'galley' just inside, or exactly where spot() says you were. j is the job you've come back from
-let ABD=0,ABL=null;const says_=L=>{RAD.clear();if(L)says(...L)},bodyIn=W=>new Promise(r=>{const e=performance.now()+8000,k=()=>WALK!=W||C3G[W.me]||performance.now()>e?r():setTimeout(k,60);k()});
+let ABD=0,ABL=null;const says_=L=>{RAD.clear();if(L)RAD.q=L.map(([id,tx])=>({id:fam(id),tx,pr:0}))}/* straight into the queue: RAD.say stops at five, and the ending is nine */,bodyIn=W=>new Promise(r=>{const e=performance.now()+8000,k=()=>WALK!=W||C3G[W.me]||performance.now()>e?r():setTimeout(k,60);k()});
 const spot=()=>{const W=WALK;if(!W||W.climb||W.lift)return W&&GIN?GLS.deck?'seat':'galley':null;return{in:!!GIN,deck:GIN?GLS.deck:0,rook:SAVE.rook,pad:lsKey(),dk:W.dk,x:W.x,z:W.z,f:W.f,y:W.y,p:W.p,F:W.F,sit:W.sit?{...W.sit,on:null}:null}};
 function aboard(at='galley',j){const S=typeof at=='object'&&at;if(ABD||G.go||RGF||LDF)return Promise.resolve();ABD=1;snd.init();const f=$('fade'),B=document.body,q=calm||window.__hold?0:420;f.style.opacity=1;const slow=setTimeout(()=>{f.textContent=at=='wake'?'Somebody’s making soup…':'Climbing aboard…'},1600);
  return new Promise(ok=>setTimeout(async()=>{let W=null;try{B.classList.add('abd');$('card').classList.add('off');$('hb').style.display='';if(G.mode!='home')home('home');G.res=null;if(!WALK)walkOn();else if(TAB!='walk')page('walk');W=WALK;W.mv_=1;const[x,z]=lsAt();if(lsHas())Object.assign(W,{x,z:z+LSR+1,f:WKF,sf:WKF,y:PI,F:0,dk:0});
@@ -63,7 +63,7 @@ function aboard(at='galley',j){const S=typeof at=='object'&&at;if(ABD||G.go||RGF
   }catch(e){console.error(e);if(W&&WALK==W)wnote('The hatch is stuck. Try again in a moment')}finally{clearTimeout(slow);if(W)W.mv_=0;ABD=0;B.classList.remove('abd');f.style.opacity=0;f.textContent='';ok()}},q))}
 // sit: where the seat is, where you stand up again, which way you face, how high it is, and where you look
 function galSit([x,z],[X,Z],F,h,y,p,o){const W=WALK,S=GSC;W.sit={x:X*S,z:Z*S,F,h:h*S,d:0,...o};W.x=x*S;W.z=z*S;W.y=y;W.p=p;W.vx=W.vz=0;G.fresh=1}
-function galPilot(i){const[x,z]=COK.seats[i];galSit([x,z-.02],[x,-.35],PI,.49,i?-.38:.30,-.07,{pi:!i});if(i)wnote('Barty will want this back')}
+function galPilot(i){const[x,z]=COK.seats[i];galSit([x,z-.02],[x,-.35],PI,.49,i?-.38:.30,-.07,{pi:!i});if(i)wnote(SAVE.pilot=='barty'?'It has your name on it. It doesn’t fly anything':'Barty will want this back')}
 // what you can do from the pilot's seat
 const flyNow=()=>{const j=nextJ();return j?(j.p?'On foot: ':'Fly: ')+j.n:'Fly again'},seatDo=()=>WALK.sit&&WALK.sit.pi?[[flyNow(),goNext],['All jobs',()=>page('missions')]]:[];
 const page0Hint=at=>{clearTimeout(page0Hint.t);if(at=='wake')page0Hint.t=setTimeout(()=>{if(WALK)wnote(wTouch()?'Left thumb moves, right thumb looks':'WASD to move, mouse to look, E to talk or use')},6500)};
@@ -73,8 +73,10 @@ let FJ=null;function footJob(p){const j=!GAL&&typeof p=='string'&&wayFoot(p);FJ=
 function restPics(){if(ren.isGPU)return 0;const S=new Set(),see=v=>{if(!v)return;if(v.isTexture){if(!v.isRenderTargetTexture&&v.image)S.add(v)}else if(Array.isArray(v))v.forEach(see)},walk=o=>o&&o.traverse(m=>{for(const M of m.material?[].concat(m.material):[]){for(const k in M)if(M[k]&&M[k].isTexture)see(M[k]);for(const k in M.uniforms||{})see(M.uniforms[k].value)}});[SC,BAYG,GLS.g,GLS.eng&&GLS.eng.g,GLS.ck&&GLS.ck.g,...Object.values(C3G)].forEach(walk);S.forEach(t=>t.dispose());return S.size}
 let FJI=0;{const D=dusk;dusk=p=>{if(G.go||RGF||LDF)return;FJI=!GAL||!!(WALK&&GIN);const f=$('fade');clearTimeout(dusk.t);dusk.t=setTimeout(()=>{if(LDF)f.textContent='On the way down…'},1600);D(p);restPics.t=setTimeout(()=>{if(LDF)restPics()},700)}}
 {const D=duskOff;duskOff=why=>{const r=G.res,w=FJ,won=r&&r.dusk;FJ=null;$('fade').textContent='';if(!w||STUCK||!won&&!w.in){D(why);return}D();$('fade').style.opacity=1;aboard(won?'galley':'seat',won?w.j:null).then(()=>wnote(won?`${w.j.n}: ${r.score.toLocaleString('en')} points, ${r.scrap} scrap`:why||''))}}
+// Odell, about the second seat, when it's Barty he's talking to
+const ownSeat=(id,L)=>id=='odell'&&SAVE.pilot=='barty'?L.map(t=>t.startsWith('Barty says that chair')?'You put your name on that chair. It is not in the paperwork.':t):L;
 // what the people aboard say first while you haven't flown yet
-const tkFirst={moss:'The ladder’s at the front, past the table. Mind your head. Everybody forgets.',odell:'There you are. Four raiders by the broken moon. That’s your seat. The other one’s for show.'},tkOf=(id,L)=>!GAL&&!SAVE.all&&nextJ()==WAY[0]&&tkFirst[id]?[tkFirst[id],...L]:L;
+const tkFirst={moss:'The ladder’s at the front, past the table. Mind your head. Everybody forgets.',odell:'There you are. Raiders, by the broken moon. That’s your seat. The one with your name on it is for show.'},tkOf=(id,L)=>{L=ownSeat(id,L);return !GAL&&!SAVE.all&&nextJ()==WAY[0]&&tkFirst[id]?[tkFirst[id],...L]:L};
 // one line saying what's next, and, until you've flown once, a mark on the way there
 function aim(){const o=$('wo'),m=$('wm');if(!o)return;const j=nextJ(),W=WALK,on=!GAL&&GIN&&j&&!(W.sit&&W.sit.pi)&&!W.climb,first=j==WAY[0]&&!SAVE.all,t=!on?'':GLS.deck?'Take the pilot’s seat':first?'Climb up to the cockpit':`Next: ${j.n}. The cockpit’s up the ladder`;if(o.textContent!=t){o.textContent=t;o.style.opacity=t?1:0}
  const v=on&&first&&!W.sit;if(v){const p=GLS.deck?[COK.seats[0][0],1.35,COK.seats[0][1]]:[GLR.up[0],1.75,GLR.up[1]],q=ABP.set(...p).multiplyScalar(GSC).add(HBP);q.y+=WKF;q.project(cam);let x=q.x,y=q.y;if(q.z>1){x=-x;y=-.9}const k=Math.max(1,Math.abs(x)/.86,Math.abs(y)/.72);m.style.transform=`translate(${(x/k*.5+.5)*innerWidth}px,${(.5-y/k*.5)*innerHeight}px)`}m.style.opacity=v?1:0}

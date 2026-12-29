@@ -59,7 +59,7 @@ function choirStep(dt){
  for(const b of BOTS)if(b.bs)b.bs=Math.max(0,b.bs-dt);
  // woken wrecks only stand while there's a cantor to hold them up
  if(!V.some(b=>b.ty=='cca'))for(const b of[...BOTS])if(b.ty=='ctu'&&!b.dead&&(b.fa=(b.fa||0)+dt)>.5+b.id%3*.25)killBot(b,{id:'cantor'});
- if(!V.length){if(CS.k)songEnd(1);CS.cd=1.5;return}if(!CS.met){CS.met=1;say('Saffi','That singing is the Salvage Choir. They think dead ships should stay dead, and you\'ve been making a racket.');say('Finch','Listen to the tune. It tells you what\'s coming.')}
+ if(!V.length){if(CS.k)songEnd(1);CS.cd=1.5;return}if(!CS.met){CS.met=1;say('Saffi',ONE?'That singing is the Salvage Choir. They\'re here for Iko\'s gun, and you\'ve been making a racket.':'That singing is the Salvage Choir. They think dead ships should stay dead, and you\'ve been making a racket.');say('Finch','Listen to the tune. It tells you what\'s coming.')}
  if(G.st!='play')return;const S=SONGS[CS.k];
  if(!S){CS.cd-=dt;if(CS.cd<0&&can.length){const L=['rise','fall'],ld=can.reduce((a,b)=>b.d.v>a.d.v?b:a);if(ld.d.v>2&&CS.n>1)L.push('toll');if(ld.d.v==4&&CS.n>0&&BOTS.filter(b=>b.ty=='ctu').length<2&&huskNear())L.push('wake','wake');const c=CS.n<2?[L[CS.n]]:L.filter(k=>k!=CS.last);CS.lead=ld;songStart(c[Math.random()*c.length|0])}return}
  CS.t+=dt;CS.nt=(CS.nt||0)+dt;const ld=CS.lead;
