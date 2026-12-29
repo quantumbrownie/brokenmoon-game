@@ -59,7 +59,8 @@ const missions = async page => {
   want(n >= 14, `only ${n} missions`);
   for (let i = 0; i < n; i++) {
     const r = await page.evaluate(i => { __g.start(i); __g.__t = null; const r = __bot(8); __g.draw(); return [__g.MS[i].n, r && r[0]]; }, i);
-    want(['play', 'clear', 'dead'].includes(r[1]), `mission "${r[0]}" stopped in state ${r[1]}`);
+    // down is losing your ship: the autopilot does now and then, and the page then offers another go
+    want(['play', 'clear', 'down'].includes(r[1]), `mission "${r[0]}" stopped in state ${r[1]}`);
   }
 };
 
