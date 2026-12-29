@@ -6,8 +6,8 @@ def r(a,b,n=1):
 i=s.index("const TY={me:");s=s[:i]+open('../sh/ships.js').read()+s[i:]
 r("const d=TY[ty],m=ty=='me'||ty=='ally'?model('me'):","const AS=o.w=='Moss'?'trident':'petrel',d=ty=='ally'?{...TY.ally,eng:FLEET.make(AS,FLEET.list.find(q=>q.id==AS).c).eng}:TY[ty],m=ty=='me'?shipM(SID,COL):ty=='ally'?shipM(AS):")
 r("const s=ty=='brute'?1.5:.95;p.scale.set(s*1.6,s*6.4,1);","const s=ty=='brute'?1.5:g[3]?g[3]*.79:.95;p.userData.k=g[3]?g[3]/1.2:1;p.scale.set(s*1.6,s*6.4,1);")
-r("SC.add(m);ships.push(e);return e}","if(ty=='me'){const q=PLN[SID];if(q)for(const c of m.children)c.material=q=='O'?plO:q=='P'?plP:plG}SC.add(m);ships.push(e);return e}")
-r("c.scale.y+=((on?(e.bo?11:6.4)*(e.ty=='brute'?1.5:1):.01)-c.scale.y)*.2","c.scale.y+=((on?(e.bo?11:6.4)*(e.ty=='brute'?1.5:1)*(c.userData.k||1):.01)-c.scale.y)*.2")
+r("SC.add(m);ships.push(e);return e}","if(ty=='me'){const q=PLN[SID];if(q)for(const c of e.pl)c.material=q=='O'?plO:q=='P'?plP:plG}if(ty=='me'||ty=='ally')nozzles(e,ty=='me'?FLEET.make(SID,COL||FLEET.list.find(q=>q.id==SID).c):FLEET.make(AS,FLEET.list.find(q=>q.id==AS).c));SC.add(m);ships.push(e);return e}")
+r("c.scale.y+=((on?(e.bo?11:6.4)*(e.ty=='brute'?1.5:1):.01)-c.scale.y)*.2","c.scale.y+=((on?(e.bo?11:6.4)*(e.ty=='brute'?1.5:1)*(c.userData.k||1)*(e.th??1):.01)-c.scale.y)*.2")
 r("for(let k=0;k<e.d.eng.length;k++){if(r>=RN)break;","for(let k=0;k<Math.min(3,e.d.eng.length);k++){if(r>=RN)break;")
 r("e.hp-=d;e.h=1;if(e.hp<=0)kill(e,by)}","e.hp-=e==me?d/ST.hp:d;e.h=1;if(e.hp<=0)kill(e,by)}")
 r("fly(e,e.bo?185:92,","fly(e,(e.bo?185:92)*ST.sp,")
@@ -23,8 +23,8 @@ r("me.x=250+Math.sin(clock*.3)*3;me.y=120+Math.sin(clock*.5)*1.6}","if(G.mode=='
 r("shadowPass(scA,cam.position.x+tu.x*78,cam.position.y+tu.y*78,cam.position.z+tu.z*78,120,","const bh=G.mode=='hang'&&BO?BO.len*.66:0,sh_=bh||120;if(scA.right!=sh_){scA.left=scA.bottom=-sh_;scA.right=scA.top=sh_}U.sA.value=sh_/120;bh?shadowPass(scA,BP.x,BP.y,BP.z,bh,3200,SHA,U.MA.value):shadowPass(scA,cam.position.x+tu.x*78,cam.position.y+tu.y*78,cam.position.z+tu.z*78,120,")
 i=s.index("// ---------------- screens");s=s[:i]+"/*HANGAR*/"+s[i:]
 j=s.index("// ---------------- run");s=s[:j]+"$('hb').onclick=()=>{snd.init();hangar()};\n"+s[j:]
-h=open('../sh/jump.js').read()+open('../sh/hangar.js').read()
-r("camera(dt);pose();trails(dt)}","camera(dt);pose();jumps(dt);trails(dt)}")
+h=open('../sh/jump.js').read()+open('../sh/lively.js').read()+open('../sh/hangar.js').read()
+r("camera(dt);pose();trails(dt)}","camera(dt);swivel(dt);pose();bits(dt);jumps(dt);trails(dt)}")
 r("u.sat.value=1;","u.sat.value=1;jHoles();");r("OLD.copy(NOW);\n let q=src;","OLD.copy(NOW);src=jScreen(src);\n let q=src;")
 r("else e.m.scale.setScalar(1);const on=","else e.m.scale.setScalar(1);const on=") if 0 else None
 r("if(e.wp>0)e.m.scale.set(1,1,1+e.wp*22);else e.m.scale.setScalar(1);","e.m.scale.setScalar(1);")

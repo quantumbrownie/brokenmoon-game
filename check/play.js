@@ -847,6 +847,40 @@ const shotsAndFaces = async page => {
   want(!bad.length, bad.join(', '));
 };
 
+// ships that lift off, turn and break up (sh/lively.js)
+const lively = async page => {
+  await shipReady(page);
+  const bad = await page.evaluate(async () => {
+    const out = [], g = __g, ids = ['longshore', 'kestrel', 'trident', 'undertow', 'petrel'], step = n => { for (let i = 0; i < n; i++) g.step(1 / 30); };
+    // nothing goes missing when the nozzles are drawn apart from the hull, and there is one for each engine that has one
+    for (const s of g.FLEET.small) { const f = g.FLEET.make(s.id, s.c), n = f.g.attributes.position.count; if (f.noz && f.nb + f.noz.reduce((a, q) => a + q[1], 0) !== n) out.push(`${s.id}: the hull and nozzles don't add up to the ship`); }
+    for (const id of ids) {
+      g.setShip(id); g.start(0); g.G.cine = null; const m = g.me, f = g.FLEET.make(id, g.FLEET.small.find(s => s.id === id).c);
+      if (m.nz.length !== m.d.eng.length) out.push(`${id}: ${m.nz.length} turning points for ${m.d.eng.length} engines`);
+      const r = () => m.nz[0].rotation; m.iv = 99; g.inp.y = 0; g.inp.x = 1; step(12); const right = r().y; g.inp.x = -1; step(20); const left = r().y; g.inp.x = 0; g.inp.y = 1; step(20); const up = r().x; g.inp.y = 0; step(40);
+      if (right < .15 || left > -.15 || up > -.12) out.push(`${id}: the nozzles don't follow your steering (${[right, left, up].map(v => v.toFixed(2))})`);
+      if (Math.abs(r().x) + Math.abs(r().y) > .06) out.push(`${id}: the nozzles don't come back to straight`);
+      if (m.m.full && m.m.full !== f.g) out.push(`${id}: the pieces would be cut from the wrong shape`);
+    }
+    // a ship that explodes leaves pieces with every bit of it in them. They drift apart, and don't stay for ever or for the next flight
+    g.setShip('longshore'); g.start(0); g.G.cine = null; let e; for (let i = 0; i < 40 && !e; i++) { g.me.iv = 9; step(10); e = g.foes().find(e => e.ty === 'dart' && !e.hid); } const n = e.m.geometry.attributes.position.count; g.me.iv = 99; Object.assign(e, { x: g.me.x + 80, y: g.me.y, z: g.me.z }); g.kill(e, g.me);
+    const B = g.BITS.slice(), sum = B.reduce((a, b) => a + b.o.children[0].geometry.index.count, 0), gap = () => B[0].o.position.distanceTo(B[B.length - 1].o.position), g0 = gap();
+    if (B.length < 4) out.push('only ' + B.length + ' pieces'); if (Math.abs(sum - n) > n * .01) out.push(`the pieces have ${sum} of the ship's ${n} points`);
+    step(15); if (gap() < g0 + 1) out.push('the pieces stay together'); step(135); if (B.some(b => g.BITS.includes(b))) out.push('the pieces never go');
+    g.me.iv = 0; g.kill(g.me, null); if (g.BITS.length < 4) out.push('your own ship leaves no pieces'); g.start(0); step(1); if (g.BITS.length) out.push('pieces last into the next flight');
+    // up first, with a wobble, then the nose, and only then away. The walk-in Longshore does the same
+    for (const id of ['longshore', 'kestrel']) {
+      g.setShip(id); g.SAVE.rook = 'rookery'; g.home('home'); step(5); const m = g.me, z = m.z, y = m.y, big = id === 'longshore'; let roll = 0, nose = 0, down = 0; g.G.go = { t: 0 };
+      step(30); if (m.y < y + .8) out.push(`${id}: not off the ground after a second`); if (Math.abs(m.z - z) > 1) out.push(`${id}: it leaves before it's up`);
+      g.home('home'); g.G.go = { t: 0 }; for (let i = 0; i < 80; i++) { step(1); const o = big ? g.LSH.m : g.me.m; roll = Math.max(roll, Math.abs(o.rotation.z)); nose = Math.max(nose, o.rotation.x); down = Math.max(down, (big ? g.LSH.s : g.me).nz[0].rotation.x); }
+      if (roll < .008 || nose < .05 || down < .3) out.push(`${id}: roll ${roll.toFixed(3)}, nose ${nose.toFixed(3)}, nozzles ${down.toFixed(2)}`); if (g.me.z > z - 60) out.push(`${id}: it never leaves`);
+      g.G.go = null; g.home('home'); step(2); const o = g.LSH.m; if (Math.abs(o.rotation.x) + Math.abs(o.rotation.z) > .001) out.push('the parked Longshore stands crooked');
+    }
+    return out;
+  });
+  want(!bad.length, bad.join('; '));
+};
+
 // Long Dusk: boots leave prints in snow, blasts leave scorch marks and light, and the switches turn both off
 const duskMarks = async page => {
   await page.waitForFunction(() => document.getElementById('go')?.textContent === 'Start', null, { polling: 200 });
@@ -1114,6 +1148,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Hangar: sharpness follows speed', 'sh/out', pacing],
     ['Hangar: nothing stops a flight to get ready', 'sh/out', noStops, { width: 160, height: 100 }],
     ['Hangar: shots, marks and faces', 'sh/out', shotsAndFaces, { width: 160, height: 100 }],
+    ['Hangar: ships lift off, turn and break up', 'sh/out', lively, { width: 160, height: 100 }],
     ['Hangar: four skies', 'sh/out', fourSkies, { width: 160, height: 100 }],
     ['Hangar: rocks out of view', 'sh/out', rockLists, { width: 160, height: 100 }],
     ['Hangar: Long Dusk scores', 'sh/out', hubScores],
@@ -1133,7 +1168,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
   ];
   const only = process.argv[2];
   // GitHub's machines are slow, so it runs these parts side by side. dusk is all of Long Dusk
-  const long = j => j[1] === 'tp/out', webgpu = j => long(j) && j[0].includes('WebGPU'), look = j => /moving house|sharpness|nothing stops|rocks out|four skies|marks and faces|swirls|with WebGPU/.test(j[0]), walk = j => /waking up|one menu|same buttons|pause menu|home, pages|you hear/.test(j[0]), far = j => /glass|storm|haul/.test(j[0]);
+  const long = j => j[1] === 'tp/out', webgpu = j => long(j) && j[0].includes('WebGPU'), look = j => /moving house|sharpness|nothing stops|rocks out|four skies|marks and faces|ships lift|swirls|with WebGPU/.test(j[0]), walk = j => /waking up|one menu|same buttons|pause menu|home, pages|you hear/.test(j[0]), far = j => /glass|storm|haul/.test(j[0]);
   const part = {
     dusk: long,
     near: j => long(j) && !webgpu(j) && !far(j),
