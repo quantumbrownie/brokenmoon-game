@@ -20,7 +20,7 @@ function stgDraw(dt){const id=CSEL,r=CRC.getBoundingClientRect(),d=cv.width/VW,w
  if(!STG.sc){STG.sc=new T.Scene();STG.c=new T.PerspectiveCamera(26,1,.5,40)}if(!STG.r)STG.r=RT(w,h,{depthBuffer:true,samples:4});else if(STG.r.width!=w||STG.r.height!=h)STG.r.setSize(w,h);
  if(STG.id!=id){STG.id=id;STG.y=-.32;STG.vy=0;STG.k=0}stgBack();ren.setClearColor(0,0);ren.setRenderTarget(STG.r);ren.clear();
  if(g&&L&&L.rg&&stgSet(g)){const A=STG.ac[id]||(STG.ac[id]=MOVES(L.rg).actor()),s=A.s,t=clock-CT,tk=t<CREW[id].q.length/17&&!calm;STG.k=calm?1:Math.min(1,STG.k+dt*4);
-  if(tk){if(s.m!='talk')A.go('talk')}else if(s.m=='talk')A.go('stand');else if(!calm&&s.t>9)A.go(s.m=='pose'?'stand':'pose');
+  if(tk){if(s.m!='talk')A.go('talk')}else if(s.m=='talk')A.go('stand');else if(!calm&&s.t>(s.m=='stand'?4:9))A.go(habit(id,s.m));
   if(!STG.dn){STG.y+=STG.vy*dt;STG.vy*=Math.exp(-dt*4)}const y=Math.atan2(Math.sin(STG.y),Math.cos(STG.y));s.look=Math.abs(y)<1.7?[-y,0]:[0,0];FACEON.value=LOOK.faces;TRI.value=LOOK.steps?.55:0;
   const p=A.step(calm?0:dt);L.rg.solve(p,dt,0);if(L.sw)L.sw.put(0);L.U.bk.value=FACEON.value?p.blink||0:0;L.U.mo.value=p.mouth||0;
   // from just above the head to the thighs, or closer on a wide short screen's narrow strip
