@@ -1,8 +1,8 @@
-// ---------------- the crew page in 3D: whoever has a model (CREW3 in walk.js) stands there in person, and you can drag to turn them. Everyone else keeps their painting ----------------
+// ---------------- the crew page in 3D: whoever has a model (CREW3 in walk.js) stands there in person, and you can drag to turn them. Everyone else keeps their painting, and so do those in ROUGH ----------------
 // The page covers the whole screen, so nothing else is being drawn: this has the main canvas to itself. The backdrop and the big name are painted once on a flat picture (stgBack), as the page's own ones would be in front of it
 const LOOKS={moss:'moss0',jun:'jun0',ishaan:'ishaan0'},STG={id:'',sc:null,c:null,r:null,b:null,by:'',ac:{},y:0,vy:0,k:0,dn:null},
 // the models are of each person as they look now, so an older look is always the painting (Teo's two are both current, and his model wears the racing one)
-hasBody=id=>!!CREW3[id]&&!C3F[id],inBody=id=>hasBody(id)&&!SAVE.paint&&!SAVE[LOOKS[id]];
+hasBody=id=>!!CREW3[id]&&!ROUGH[id]&&!C3F[id],inBody=id=>hasBody(id)&&!SAVE.paint&&!SAVE[LOOKS[id]];
 const stgM=sm(`uniform sampler2D S,B;uniform vec4 q;uniform float k;void main(){vec3 b=texture2D(B,u).rgb;vec2 p=(u-q.xy)/q.zw;vec4 m=texture2D(S,clamp(p,0.,1.));m*=step(0.,p.x)*step(p.x,1.)*step(0.,p.y)*step(p.y,1.);
 vec3 h=max(m.rgb/max(m.a,.001),0.)*1.18;h=h*mat3(.59719,.35458,.04823,.076,.90834,.01566,.0284,.13383,.83777);h=(h*(h+.0245786)-.000090537)/(h*(.983729*h+.432951)+.238081);h=h*mat3(1.60475,-.53108,-.07367,-.10208,1.10813,-.00605,-.00327,-.07276,1.07602);h=pow(clamp(h,0.,1.),vec3(1./2.2));h=mix(h,h*h*(3.-2.*h),.18);
 gl_FragColor=vec4(mix(b,h,clamp(m.a,0.,1.)*k),1.);}`,{S:{value:null},B:{value:null},q:{value:new T.Vector4()},k:{value:0}});
