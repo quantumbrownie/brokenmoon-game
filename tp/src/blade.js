@@ -31,12 +31,12 @@ function bladePick(w){P.tgt=near(8.5,w.lengthSq()>.05?Math.atan2(w.x,w.z):P.face
 const nearGo=(t,r,h)=>cl((Math.hypot(t.p.x-P.p.x,t.p.z-P.p.z)-t.b.d.r*.7*(t.b.d.boss?.2:1)-r)/h,0,19);
 const canAct=()=>P.hp>0&&!G.fi&&!P.spL&&!(P.mv&&P.mn=='pl');
 // ---- hold for the heavy one ----
-function heavy(){if(!canAct()||P.air>0||P.mn=='cH'&&P.mv)return;const w=wish(),t=near(6,w.lengthSq()>.05?Math.atan2(w.x,w.z):P.face),m=move('cH');P.dash=0;P.q=0;P.cb=0;P.cbT=0;P.aim=0;if(t)P.face=Math.atan2(t.p.x-P.p.x,t.p.z-P.p.z);else if(w.lengthSq()>.05)P.face=Math.atan2(w.x,w.z);P.go=t?nearGo(t,m.r*.5,m.hit):m.go;SN.swing(1)}
+function heavy(){if(!canAct()||P.air>0||P.mn=='cH'&&P.mv)return;const w=wish(),t=near(6,w.lengthSq()>.05?Math.atan2(w.x,w.z):P.face),m=move('cH');P.dash=0;P.q=0;P.cb=0;P.cbT=0;P.aim=0;if(t)P.face=Math.atan2(t.p.x-P.p.x,t.p.z-P.p.z);else if(w.lengthSq()>.05)P.face=Math.atan2(w.x,w.z);P.go=t?nearGo(t,m.r*.5,m.hit):m.go;SN.swing(1);VO.say('effort',.9)}
 // ---- hit it from the air: straight down ----
-function dive(){const h=P.p.y-floorAt(P.p.x,P.p.z,P.p.y);move('pl');P.plh=h;P.vy=-9;P.inv=Math.max(P.inv,.25);P.q=0;P.dash=0;SN.swing(1)}
+function dive(){const h=P.p.y-floorAt(P.p.x,P.p.z,P.p.y);move('pl');P.plh=h;P.vy=-9;P.inv=Math.max(P.inv,.25);P.q=0;P.dash=0;SN.swing(1);VO.say('effort',.8)}
 function diveLand(){const k=BL[P.id].dive,m=Math.min(P.plh||1,6);P.mv=null;move('pe');P.inv=Math.max(P.inv,.2);slam(P.p.x+Math.sin(P.face)*.5,P.p.z+Math.cos(P.face)*.5,2.8+m*.3,(38+m*12)*k);G.hitst=.06;swapHit();if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}}
 // ---- each man's skill ----
-function skill(){if(!P.bl){special();return}if(!canAct()||P.skc>0)return;const id=P.id,w=wish(),t=near(id=='barty'?11:9,w.lengthSq()>.05?Math.atan2(w.x,w.z):P.face);P.skc=BL[id].cd;P.q=0;P.dash=0;P.aim=0;P.cb=0;if(t)P.face=Math.atan2(t.p.x-P.p.x,t.p.z-P.p.z);else if(w.lengthSq()>.05)P.face=Math.atan2(w.x,w.z);const m=move('sk');P.sk={t:0,s:new Set(),hit:0};SN.swing(1);G.shake=Math.max(G.shake,.15);
+function skill(){if(!P.bl){special();return}if(!canAct()||P.skc>0)return;const id=P.id,w=wish(),t=near(id=='barty'?11:9,w.lengthSq()>.05?Math.atan2(w.x,w.z):P.face);P.skc=BL[id].cd;P.q=0;P.dash=0;P.aim=0;P.cb=0;if(t)P.face=Math.atan2(t.p.x-P.p.x,t.p.z-P.p.z);else if(w.lengthSq()>.05)P.face=Math.atan2(w.x,w.z);const m=move('sk');P.sk={t:0,s:new Set(),hit:0};SN.swing(1);VO.say('effort',.8);G.shake=Math.max(G.shake,.15);
  if(id=='barty'){P.go=31;P.inv=Math.max(P.inv,.45);SN.dash()}
  else if(id=='moss'){P.go=0;P.inv=Math.max(P.inv,.3);SN.warn();P.sk.x=P.p.x+Math.sin(P.face)*2;P.sk.z=P.p.z+Math.cos(P.face)*2}
  else{P.go=t?nearGo(t,1.2,.3)*.6:2;P.vy=10.5;P.air=Math.max(P.air,.01);P.jn=1;P.inv=Math.max(P.inv,.4);FXs.ring(P.p.x,P.p.y+.1,P.p.z,.3,3.6,.4,HCOL.teo);FXs.dust(P.p.x,P.p.y,P.p.z,14,4)}}
