@@ -1,7 +1,7 @@
 // Barty's skeleton: 27 joints, legs planted by solving hip-knee-ankle, coat tails that lag and swing. Shared by his page and the games.
 window.RIG=function(T,BONES){
 const V=(x,y,z)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),n=BONES.length,ID={};BONES.forEach((b,i)=>ID[b[0]]=i);
-const piv=BONES.map(b=>V(...b[2])),off=BONES.map((b,i)=>b[1]<0?piv[i].clone():piv[i].clone().sub(piv[b[1]])),gp=BONES.map(()=>V()),gq=BONES.map(()=>Q()),lq=BONES.map(()=>Q()),mats=new Float32Array(n*12),E=new T.Euler(),t1=V(),t2=V(),t3=V(),q1=Q(),q2=Q();
+const piv=BONES.map(b=>V(...b[2])),off=BONES.map((b,i)=>b[1]<0?piv[i].clone():piv[i].clone().sub(piv[b[1]])),gp=BONES.map(()=>V()),gq=BONES.map(()=>Q()),lq=BONES.map(()=>Q()),mats=new Float32Array(n*12+4),E=new T.Euler(),t1=V(),t2=V(),t3=V(),q1=Q(),q2=Q();
 const set=(b,x,y,z,o='YXZ')=>{E.set(x,y,z,o);lq[ID[b]].setFromEuler(E)};
 const LEG=['L','R'].map(k=>{const h=ID['thigh'+k],s=ID['shin'+k],f=ID['foot'+k];return{k,h,s,f,s1:k=='L'?1:-1,d1:off[s].clone().normalize(),d2:off[f].clone().normalize(),l1:off[s].length(),l2:off[f].length()}});
 const fk=i=>{const p=BONES[i][1];if(p<0){gp[i].copy(off[i]).add(ROOT);gq[i].copy(lq[i])}else{gp[i].copy(off[i]).applyQuaternion(gq[p]).add(gp[p]);gq[i].multiplyQuaternions(gq[p],lq[i])}},ROOT=V();
@@ -11,6 +11,13 @@ const P0={rx:0,ry:0,rz:0,rp:0,ryw:0,rr:0,sx:0,sy:0,sz:0,cx:0,cy:0,cz:0,hx:0,hy:0
  lfx:0,lfy:0,lfz:0,lfp:0,lfw:0,rfx:0,rfy:0,rfz:0,rfp:0,rfw:0,blink:0,talk:0,swd:0};
 const K=Object.keys(P0),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const tl={v:[0,0,0,0,0,0,0,0],a:[0,0,0,0,0,0,0,0]};// coat springs: tail L/R fwd-back, side L/R fwd-back, tail sway, side sway
+// loose hair: how far the tips are from where they'd hang, on a spring, in the world. It lags behind the head, swings past when the head stops, and stirs in the breeze. Which bits are loose is worked out in faces.js (looseHair) and kept in the last joint number, from 128 up. rig.at is the model, so walking and turning count too
+const HD=ID.head,HC=[0,piv[HD].y+.075,piv[HD].z-.005],hr={p:V(),v:V(),x:V(),xv:V(),w:V(),q:Q(),t:0,on:0},h1=V(),h2=V();
+function hair(dt){const at=api.at,h=Math.min(dt||0,.05),o=n*12;h1.set(0,.12,0).applyQuaternion(gq[HD]).add(gp[HD]);const sc=at?at.scale.x:1;if(at){at.updateMatrixWorld();h1.applyMatrix4(at.matrixWorld)}
+ if(!h||!hr.on||h1.distanceTo(hr.p)>.6){hr.p.copy(h1);hr.v.set(0,0,0);hr.x.set(0,0,0);hr.xv.set(0,0,0);hr.on=1}else{hr.t+=h;h2.copy(h1).sub(hr.p).divideScalar(h);hr.p.copy(h1);hr.v.lerp(h2,1-Math.exp(-h*30));
+  h2.copy(hr.v).multiplyScalar(-.0075);h2.y*=.6;h2.x+=.0016*Math.sin(hr.t*.9)+.0010*Math.sin(hr.t*2.3);h2.z+=.0014*Math.sin(hr.t*.7+1);
+  for(let i=0;i<2;i++){hr.xv.addScaledVector(h1.copy(h2).sub(hr.x),130*h/2).multiplyScalar(Math.exp(-h*4.5));hr.x.addScaledVector(hr.xv,h/2)}if(hr.x.length()>.028)hr.x.setLength(.028)}
+ q1.copy(gq[HD]);if(at)q1.premultiply(at.getWorldQuaternion(q2));h1.copy(hr.x).applyQuaternion(q1.invert());mats[o]=h1.x;mats[o+1]=h1.y;mats[o+2]=h1.z;mats[o+3]=hr.t}
 function solve(p,dt,vel){
  ROOT.set(p.rx,p.ry,p.rz);set('hips',p.rp,p.ryw,p.rr);set('spine',p.sx,p.sy,p.sz);set('chest',p.cx,p.cy,p.cz);set('neck',p.hx*.25,p.hy*.28,p.hz*.25);set('head',p.hx*.75,p.hy*.72,p.hz*.75);
  for(const[k,s,a]of[['L',1,'l'],['R',-1,'r']]){const X=p[a+'ax'],Y=p[a+'ay'],Z=p[a+'az'];// Z lifts the arm out to the side, X swings it forward (+)
@@ -27,12 +34,16 @@ function solve(p,dt,vel){
  const h=Math.min(dt||0,.05),kk=70,cd=9;for(let i=0;i<6;i++){if(!dt){tl.a[i]=tg[i];tl.v[i]=0;continue}for(let j=0;j<2;j++){tl.v[i]+=((tg[i]-tl.a[i])*kk-tl.v[i]*cd)*h/2;tl.a[i]+=tl.v[i]*h/2}}
  LEG.forEach((L,i)=>{const s=L.s1,T_=tl.a[i],S_=tl.a[2+i],O_=tl.a[4+i],vt=cl(tl.v[i]*.10,-.3,.3),vs=cl(tl.v[2+i]*.08,-.3,.3);
   // the coat hangs from the hips but gravity keeps it upright, so undo most of the pelvis tilt
-  set('tail'+L.k,-(T_)-0,0,s*O_*.35);set('tailb'+L.k,vt+T_*.12,0,s*O_*.1);set('side'+L.k,-S_,0,s*O_);set('sideb'+L.k,vs+S_*.12,0,-s*O_*.25);for(const b of['tail','tailb','side','sideb'])fk(ID[b+L.k])});
+  set('tail'+L.k,-(T_)-0,0,s*O_*.35);set('tailb'+L.k,vt+T_*.12,0,s*O_*.1);set('side'+L.k,-S_,0,s*O_);set('sideb'+L.k,vs+S_*.12,0,-s*O_*.25);for(const b of['tail','tailb','side','sideb'])fk(ID[b+L.k]);
+  // softer coats may have more joints: a third link at the hem (tailc, sidec), and a panel between tail and side (tailm, tailmb). A coat without them is moved as before
+  const on=n=>ID[n+L.k]!=null,M_=(T_+S_)/2,vm=(vt+vs)/2,wv=.05*Math.sin((tl.t||0)*1.3+i*1.7);
+  if(on('tailc')){set('tailc'+L.k,vt*1.5+T_*.10+wv,0,s*O_*.08);fk(ID['tailc'+L.k])}if(on('sidec')){set('sidec'+L.k,vs*1.5+S_*.10-wv,0,-s*O_*.15);fk(ID['sidec'+L.k])}
+  if(on('tailm')){set('tailm'+L.k,-M_,0,s*O_*.7);fk(ID['tailm'+L.k]);if(on('tailmb')){set('tailmb'+L.k,vm*2.5+M_*.22+wv,0,-s*O_*.1);fk(ID['tailmb'+L.k])}}});tl.t=(tl.t||0)+(dt||0);
  for(let i=0,o=0;i<n;i++){const q=gq[i],x=q.x,y=q.y,z=q.z,w=q.w,a=1-2*(y*y+z*z),b=2*(x*y-z*w),c=2*(x*z+y*w),d=2*(x*y+z*w),e=1-2*(x*x+z*z),f=2*(y*z-x*w),g=2*(x*z-y*w),h_=2*(y*z+x*w),k=1-2*(x*x+y*y),v=piv[i],p_=gp[i];
   mats[o++]=a;mats[o++]=b;mats[o++]=c;mats[o++]=p_.x-(a*v.x+b*v.y+c*v.z);mats[o++]=d;mats[o++]=e;mats[o++]=f;mats[o++]=p_.y-(d*v.x+e*v.y+f*v.z);mats[o++]=g;mats[o++]=h_;mats[o++]=k;mats[o++]=p_.z-(g*v.x+h_*v.y+k*v.z)}
- return mats}
-const GLSL=`uniform vec4 bn[${n*3}];attribute vec4 si,sw;vec4 b0,b1,b2;void rig(){b0=b1=b2=vec4(0.);for(int j=0;j<4;j++){int k=int(j==0?si.x:j==1?si.y:j==2?si.z:si.w)*3;float w=j==0?sw.x:j==1?sw.y:j==2?sw.z:sw.w;b0+=bn[k]*w;b1+=bn[k+1]*w;b2+=bn[k+2]*w;}}vec3 rp(vec3 p){vec4 q=vec4(p,1.);return vec3(dot(b0,q),dot(b1,q),dot(b2,q));}vec3 rn(vec3 v){return normalize(vec3(dot(b0.xyz,v),dot(b1.xyz,v),dot(b2.xyz,v)));}`;
-return{solve,P0,K,ID,gp,gq,piv,mats,GLSL,n}};
+ hair(dt);return mats}
+const GLSL=`uniform vec4 bn[${n*3+1}];attribute vec4 si,sw;vec4 b0,b1,b2;void rig(){b0=b1=b2=vec4(0.);for(int j=0;j<4;j++){int k=int(j==0?si.x:j==1?si.y:j==2?si.z:si.w>127.?0.:si.w)*3;float w=j==0?sw.x:j==1?sw.y:j==2?sw.z:sw.w;b0+=bn[k]*w;b1+=bn[k+1]*w;b2+=bn[k+2]*w;}}vec3 rp(vec3 p){vec4 q=vec4(p,1.);if(si.w>127.){vec4 h=bn[${n*3}];float k=(si.w-127.)/128.;vec3 d=normalize(p-vec3(${[0,1,2].map(i=>(HC[i]).toFixed(4))})),o=h.xyz+(.0016+.10*length(h.xyz))*sin(h.w*vec3(2.3,1.9,2.6)+p.yzx*vec3(95.,70.,85.)+d*5.);q.xyz+=(o-d*min(dot(o,d),0.))*k;}return vec3(dot(b0,q),dot(b1,q),dot(b2,q));}vec3 rn(vec3 v){return normalize(vec3(dot(b0.xyz,v),dot(b1.xyz,v),dot(b2.xyz,v)));}`;
+const api={solve,P0,K,ID,gp,gq,piv,mats,GLSL,n,at:null,hair:hr,HC};return api};
 // blink and speech, painted on in his face's own flat coordinates (q runs 0-1 over a 410 x 470 patch)
 window.FACE_=`uniform float bk,mo;vec2 fshift(vec2 q){vec2 a=vec2(q.x*410.,(1.-q.y)*470.);float w=smoothstep(352.,360.,a.y)*(1.-smoothstep(396.,436.,a.y))*(1.-smoothstep(50.,95.,abs(a.x-203.)));q.y+=w*mo*11./470.;return q;}
 vec4 fpaint(vec4 d,vec2 q){vec2 a=vec2(q.x*410.,(1.-q.y)*470.);if(mo>.02){vec2 e=vec2((a.x-203.)/(36.+6.*mo),(a.y-355.-9.5*mo)/(1.5+12.5*mo));float r=length(e),m=1.-smoothstep(.82,1.,r);vec3 k=mix(vec3(.24,.06,.08),vec3(.62,.24,.24),smoothstep(.1,.75,e.y)*.8);k=mix(k,vec3(.93,.90,.87),(1.-smoothstep(-.52,-.40,e.y))*step(.25,mo));k=mix(vec3(.20,.08,.09),k,1.-smoothstep(.78,.92,r));d.rgb=mix(d.rgb,k,m*smoothstep(.02,.12,mo));}
