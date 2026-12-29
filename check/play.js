@@ -311,7 +311,7 @@ const unlocking = async page => {
   want(a.rook === 'rookery', 'a missing Rookery was not replaced');
   await flip();
   const b = await look();
-  want(!b.all && b.names.join() === 'First contact,Convoy,Second Class Post,Twenty Per Cent Off,Slag,The Long Night', 'with the switch off, the open jobs were ' + b.names);
+  want(!b.all && b.names.join() === 'First contact,Convoy,Second Class Post,Twenty Per Cent Off,Slag,The Long Night,Late Arrivals', 'with the switch off, the open jobs were ' + b.names);
   want(b.sid === 'orrery' && b.ships < 12 && b.scrap === 77, 'switching off took something away: ' + JSON.stringify(b));
   await page.reload(); await shipReady(page);
   const c = await look(); want(!c.all && c.sid === 'orrery' && c.names.join() === b.names.join(), 'the switch was forgotten: ' + JSON.stringify(c));
