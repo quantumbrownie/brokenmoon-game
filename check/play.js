@@ -368,11 +368,11 @@ const unlocking = async page => {
   const look = () => page.evaluate(() => { __g.home('missions'); const B = [...document.querySelectorAll('#hm .ms')]; return { shut: B.filter(b => b.disabled).length, names: B.filter(b => !b.disabled).map(b => b.querySelector('b').textContent), twice: B.length - new Set(B.map(b => b.querySelector('b').textContent)).size, all: __g.SAVE.all, rook: __g.SAVE.rook, sid: __g.SID, scrap: __g.SAVE.scrap, pilot: __g.SAVE.pilot, ships: __g.FLEET.list.filter(s => __g.shipOpen(s.id)).length, n: __g.FLEET.list.length }; });
   const flip = () => page.evaluate(() => { __g.home('settings'); document.querySelector('#hm [aria-label="Unlock everything"] [aria-pressed=false]').click(); });
   const a = await look();
-  want(a.all && !a.shut && a.names.length === 28 && !a.twice && a.ships === a.n && a.sid === 'orrery' && a.pilot === 'finch' && a.scrap === 77, 'an old save lost something: ' + JSON.stringify(a));
+  want(a.all && !a.shut && a.names.length === 29 && !a.twice && a.ships === a.n && a.sid === 'orrery' && a.pilot === 'finch' && a.scrap === 77, 'an old save lost something: ' + JSON.stringify(a));
   want(a.rook === 'rookery', 'a missing Rookery was not replaced');
   await flip();
   const b = await look();
-  want(!b.all && b.names.join() === 'First contact,Convoy,Second Class Post,Twenty Per Cent Off,Slag,The Long Night', 'with the switch off, the open jobs were ' + b.names);
+  want(!b.all && b.names.join() === 'First contact,Convoy,Second Class Post,Twenty Per Cent Off,Slag,The Long Night,Late Arrivals', 'with the switch off, the open jobs were ' + b.names);
   want(b.sid === 'orrery' && b.ships < 12 && b.scrap === 77, 'switching off took something away: ' + JSON.stringify(b));
   await page.reload(); await shipReady(page);
   const c = await look(); want(!c.all && c.sid === 'orrery' && c.names.join() === b.names.join(), 'the switch was forgotten: ' + JSON.stringify(c));
@@ -1320,6 +1320,26 @@ const switching = game => async page => {
   await tap(); await used(!phone, 'switched back');
 };
 
+// Late Arrivals: ten old ships come out of a wormhole, the station is towed clear, and winning opens the ships in the hangar. Then losing the station, and falling in
+async function lateShips(page) {
+  want(await page.evaluate(() => {
+    const g = __g, G = g.G, L = __late, out = [], len = p => Math.hypot(p.x, p.y, p.z);
+    const run = (secs, each) => { for (let i = 0; i < secs * 20 && G.mode === 'play'; i++) { each && each(); g.step(1 / 20); } };
+    const calm = () => { g.me.hp = 100; for (const e of g.foes()) e.hp = 0, e.dead = e.gone = 1, e.m.visible = false; }, stay = (d, r) => () => { calm(); Object.assign(g.me, { x: d.x * r, y: d.y * r, z: d.z * r, vx: 0, vy: 0, vz: 0 }); };
+    g.SAVE.all = 0;
+    if (L.N.length !== 10 || L.N.some(id => g.shipOpen(id))) out.push('the ten ships are not all locked to begin with');
+    g.start(L.M); run(190, stay(L.D, 1100)); const s = L.st();
+    if (s[1] !== 10 || s[2]) out.push(`only ${s[1]} of 10 got out with nobody shooting`);
+    if (G.mode !== 'down') out.push('the station falling back in is not a loss: ' + s + G.mode);
+    g.start(L.M); L.to(); run(12, stay(L.D, 1100)); if (L.st()[0] !== 3) out.push('the engines did not fail: ' + L.st());
+    run(1, stay(L.D, len(G.ls.p) + 120)); if (L.st()[0] !== 4) out.push('the tow line did not hook on');
+    run(90, () => { calm(); const r = len(G.ls.p) + 148; Object.assign(g.me, { x: L.D.x * r, y: L.D.y * r, z: L.D.z * r }); });
+    if (G.mode !== 'clear') out.push('towing it clear did not win: ' + L.st() + G.mode);
+    if (L.N.some(id => !g.shipOpen(id))) out.push('winning did not open the ten ships');
+    g.start(L.M); run(1); Object.assign(g.me, { x: 0, y: 100, z: 100 }); run(1); if (!g.me.dead) out.push('nothing happens when you fall in');
+    return out.join('; ');
+  }).then(r => !r || Promise.reject(new Error(r))), 'the old ships are not right');
+}
 const WEBGPU = { webgpu: true, width: 160, height: 100, args: ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--disable-vulkan-surface'] };
 const touch = (screen, viewport) => ({ ...WEBGPU, webgpu: null, context: { screen, viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } });
 const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), IPHONE = touch({ width: 393, height: 852 }, { width: 393, height: 500 });
@@ -1370,6 +1390,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Ringfall', 'rf', ringfall],
     ['Broken Moon: flying with a controller', 'bm', padFlight, { width: 160, height: 100 }],
     ['Ringfall: with a controller', 'rf', padRing],
+    ['Broken Moon: the old ships and their wormhole', 'bm', lateShips, { width: 160, height: 100 }],
   ];
   const only = process.argv[2];
   // GitHub's machines are slow, so it runs these parts side by side. dusk is all of Long Dusk
