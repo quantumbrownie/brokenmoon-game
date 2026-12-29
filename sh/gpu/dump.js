@@ -18,6 +18,7 @@ const PLAY = {
   ships: `__g.hangar();${step(20)}__g.draw();`,
   home: `__g.home('home');${step(20)}__g.draw();`,
   ink: `window.__change=1;__g.home('home');${step(5)}__g.draw();document.getElementById('fade').style.opacity=1;${wait}__g.draw();`,
+  crew: `__g.home('crew');for(const id of Object.keys(__g.CREW3)){[...document.querySelectorAll('.faces button')][__g.PIL.ids.indexOf(id)].click();for(let i=0;i<120&&__g.STG.k<1;i++){${wait}__g.crewPage(.1)}if(__g.STG.k<1)throw new Error(id+' did not turn up on the crew page')}`,
   jump: `__g.hangar();${step(20)}__g.jumpShip();for(let i=0;i<30;i++){${step(1)}if(i%6==0)__g.draw()}`,
   deck: walk('rookery', '0'), street: walk('rookdrum', '0'), ring: walk('rookring', '!__g.RLS.on'), mantle: walk('rookmant', '!__g.MLS.on'),
   rooms: inside + `for(const z of[0,-4.4,-7,-9.6,-14]){Object.assign(__g.WALK,{x:0,z:z*1.36,y:0,vx:0,vz:0});${step(14)}__g.draw()}` + climb(1) + `for(const z of[2.5,1,-.4]){Object.assign(__g.WALK,{x:0,z:z*1.36,y:z>1?0:3.1,vx:0,vz:0});${step(14)}__g.draw()}` + climb(0),
