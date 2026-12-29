@@ -898,14 +898,15 @@ const homeLife = async page => {
     for (const id of ['rookery', 'rookdrum', 'rookring', 'rookmant', 'rooknest', 'rookrock', 'rookwheel']) { g.SAVE.at = null; g.SAVE.rook = id; g.home('home'); step(3); g.walkOn(); await seats(id, /^Sit down/); }
     g.SAVE.rook = 'rookery'; g.home('home'); step(3); g.walkOn(); for (let i = 0; i < 80 && g.FOLK.filter(q => q.g3).length < 7; i++) { step(1); await z(200); }
     for (let i = 0; i < 80 && !g.FOLK.filter(q => q.g3).every(q => q.id === 'barty' ? g.BLV.act : g.LIV[q.id]); i++) await z(200);
-    // a minute and a half of nothing much
+    // a minute and a half of nothing much. What they do is down to chance, so anyone still short of four different things gets longer, up to six minutes
     const did = {}, from = {}, me = {}; for (const q of g.FOLK) if (q.g3) from[q.id] = [q.x, q.z, q.g3.position.x, 0];
     g.WALK.x = 5; g.WALK.z = 20;
-    for (let i = 0; i < 30 * 90; i++) {
+    const near = id => id !== g.WALK.me && Math.hypot(from[id][0] - 5, from[id][1] - 20) <= 38, short = () => Object.keys(did).some(id => near(id) && Object.keys(did[id]).length < 4);
+    for (let i = 0; i < 30 * 90 || i < 30 * 360 && short(); i++) {
       step(1); const n = g.WAK[g.WALK.me].s; if (n.m) me[n.n] = 1;
       for (const q of g.FOLK) { const L = q.id === 'barty' ? g.BLV : g.LIV[q.id], f = from[q.id]; if (!L || !f) continue; (did[q.id] = did[q.id] || {})[L.act.s.m] = 1; f[3] = Math.max(f[3], Math.hypot(q.x - f[0], q.z - f[1]), q.st ? Math.abs(q.g3.position.x - f[2]) : 0); }
     }
-    for (const id in did) { if (id === g.WALK.me || Math.hypot(from[id][0] - 5, from[id][1] - 20) > 38) continue; if (Object.keys(did[id]).length < 4) out.push(`${id} only does ${Object.keys(did[id])}`); if (from[id][3] < .3) out.push(id + ' never goes anywhere'); if (from[id][3] > 9) out.push(`${id} wandered ${from[id][3].toFixed(1)} away`); }
+    for (const id in did) { if (!near(id)) continue; if (Object.keys(did[id]).length < 4) out.push(`${id} only does ${Object.keys(did[id])}`); if (from[id][3] < .3) out.push(id + ' never goes anywhere'); if (from[id][3] > 9) out.push(`${id} wandered ${from[id][3].toFixed(1)} away`); }
     if (!did.barty || Object.keys(did).length < 6) out.push('only saw ' + Object.keys(did)); if (!me.idle) out.push('you just stand there');
     // and your hands do the job, in the galley
     g.walkOn(); g.galGo(1); for (let i = 0; i < 200 && !g.GIN; i++) await z(200); if (!g.GIN) { out.push('no galley'); return out; } step(5);
