@@ -255,19 +255,27 @@ const aboard = async page => {
   const lost = await page.evaluate(() => { let bad = 0; const W = __g.WALK, [x, z] = __g.lsAt(); for (let k = 0; k < 24; k++) { Object.assign(W, { x: x + 3.3 * Math.sin(k), z: z - 6 + k * .8, vx: 0, vz: 0, y: k * 1.1, cd: null, cs: null }); if (__g.foot(W.x, W.z, W.f) == null) continue; for (let i = 0; i < 12; i++) __g.step(1 / 30); const c = __g.cam.position, h = [c.x - 0, c.y - 900, c.z - 2600]; if (__g.thick(h[0], h[1], h[2])) bad++; } return bad; });
   want(lost < 2, `the camera was inside the ship ${lost} times`);
   // a job on foot opens from the seat. Change your mind and you're back in it; lose three times and the story offers to move on
-  const footJob = async f => { await press('On foot: Brine flats'); const fr = await (await page.waitForSelector('iframe', { state: 'attached' })).contentFrame(); await duskReady(fr); await fr.evaluate(f); };
+  const footJob = async f => { await press('On foot: Brine flats'); const fr = await (await page.waitForSelector('iframe', { state: 'attached' })).contentFrame(); await duskReady(fr); return fr.evaluate(f); };
   await page.evaluate(() => { __g.SAVE.md[1] = [1, 0, 0]; __g.aboard('seat'); }); await inside();
   await footJob(() => [...document.querySelectorAll('#menu button')].find(b => b.textContent === 'Back aboard').click()); await page.waitForFunction(() => !document.querySelector('iframe')); await inside(); await run(6);
   a = await page.evaluate(() => ({ pi: __g.WALK.sit && __g.WALK.sit.pi, next: __g.nextJ().n, body: !!__g.body(), said: document.getElementById('rad').innerText.trim() }));
   want(a.pi && a.next === 'Brine flats' && a.body && !a.said, 'leaving a fight on foot went wrong: ' + JSON.stringify(a));
-  await footJob(() => { for (let i = 0; i < 3; i++) { start(0); down(); } [...document.querySelectorAll('#dead button')].find(b => b.textContent === 'Back aboard').click(); });
+  const heard = await footJob(() => { const L = new Set(); start(0); for (let i = 0; i < 40; i++) { tick(1 / 30); for (const l of G.lines || []) L.add(l[1]); } for (let i = 0; i < 3; i++) { start(0); down(); } [...document.querySelectorAll('#dead button')].find(b => b.textContent === 'Back aboard').click(); return [...L].join(' '); });
+  want(/our freighter/.test(heard), 'landing on the brine flats says nothing about the freighter: ' + heard);
   await page.waitForSelector("#hm button:has-text('Move the story on')");
   // with another ship on the pad she waits at the back, and that's where you get in
   await page.evaluate(() => { __g.setShip('kestrel'); __g.home('home'); __g.walkOn(); const [x, z] = __g.lsAt(); __g.WALK.x = x; __g.WALK.z = z + 9.6; });
   want(await page.evaluate(() => __g.lsAt()[1] < -40 && __g.me.m.visible !== false), 'she did not make room for another ship'); await press('Step inside'); await inside();
   for (const id of ['rookring', 'rookmant']) { await page.evaluate(id => { __g.SAVE.rook = id; __g.home('home'); for (let i = 0; i < 4; i++) __g.step(1 / 30); }, id); want(await page.evaluate(() => !__g.LSH.g.visible), 'the full-size ship is showing in ' + id); await press('Carry on'); await inside(); }
+  // the ending gives everybody a line, which is more than the radio's usual queue holds, and Odell has the right things to say
+  await page.evaluate(() => { for (const j of __g.WAY) (__g.SAVE.skip = __g.SAVE.skip || {})[j.n] = 1; __g.aboard('galley', __g.WAY[__g.WAY.length - 1]); }); await inside();
+  a = await page.evaluate(() => { const r = { left: [__g.RAD.cur, ...__g.RAD.q].filter(Boolean).map(m => m.id), broken: __g.wtalk('odell')[1], seat: __g.tkOf('odell', __g.CTALK.odell)[1] }; return r; });
+  want(new Set(a.left).size === 9 && /Don’t look at the kettle/.test(a.broken) && /^You put your name/.test(a.seat), 'the crew said the wrong things: ' + JSON.stringify(a));
   // nothing left to do still gets you home
   await page.evaluate(() => { for (const j of __g.WAY) (__g.SAVE.skip = __g.SAVE.skip || {})[j.n] = 1; __g.aboard('seat'); }); await inside(); await press('Fly again');
+  // the chapter counts its fights on foot too
+  const brief = await page.evaluate(() => { const h = document.createElement('div'); __g.PAGES.brief(h); return h.textContent; });
+  want(/Last Orders, 2 of 8/.test(brief), 'the first stop of Last Orders says ' + brief.slice(0, 120));
 };
 
 // the four stars on the way to the Last Orders each have a sky of their own, and what stands in it is let go on leaving
