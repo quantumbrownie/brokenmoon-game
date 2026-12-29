@@ -776,6 +776,15 @@ const shipGpu = async page => {
     { const m = __g.me, P = { x: m.x, y: m.y, z: m.z }; __g.scorch(m.x, m.y, m.z, 0, -1, 0, 1, 6, m); __g.shoot(m, 0, 0, -1, 1); await drawn('shots and scorch marks', 3); }
     __g.home('home'); await drawn('home', 5);
     __g.page('crew'); __g.crewPage(1 / 30); await drawn('the crew page', 0); __g.page('');
+    // the three men with a more detailed model turn up as it, standing as tall as they should
+    for (const id of ['barty', 'moss', 'teo']) {
+      __g.home('crew'); [...document.querySelectorAll('.faces button')][__g.PIL.ids.indexOf(id)].click(); __g.crewPage(.1);
+      for (let i = 0; i < 200 && __g.STG.k < 1; i++) { await wait(50); __g.crewPage(.1); }
+      await drawn(id + ' on the crew page', 0); const m = __g.C3G[id]; if (!m) { out.push(id + ' never loaded'); continue; }
+      if (!m.children.some(o => o.material && o.material.uniforms && o.material.uniforms.wv)) out.push(`the ordinary model of ${id} loaded in place of the detailed one`);
+      let top = 0; m.children.forEach(o => { const a = o.geometry && o.geometry.attributes.si && o.geometry.attributes.position; if (a) for (let i = 0; i < a.count; i++) top = Math.max(top, a.getY(i)); });
+      if (Math.abs(top * m.scale.x - __g.CREW3[id][1]) > .02) out.push(`${id} is ${(top * m.scale.x).toFixed(2)} tall in place of ${__g.CREW3[id][1]}`);
+    }
     __g.home('home'); await drawn('home again', 5);
     __g.walkOn(); for (let i = 0; i < 12; i++) { await wait(100); __g.step(1 / 30); } await drawn('the flight deck', 1);
     __g.WALK.x = 3; __g.WALK.z = 6; __g.step(1 / 60); __g.galGo(1); for (let i = 0; i < 100 && !__g.GIN; i++) await wait(100);
@@ -864,7 +873,7 @@ const crewStage = async page => {
     const say = t => [...document.querySelectorAll('.cr .row button')].find(b => b.textContent === t);
     g.page('crew'); const before = where();
     for (const id of g.PIL.ids) {
-      pick(id); if (three() !== (has.includes(id) && !g.ROUGH[id] && id !== 'odell')) out.push(id + (three() ? ' has no model to show' : ' is still a painting')); if (!three()) { g.crewPage(.1); continue; }
+      pick(id); if (three() !== (has.includes(id) && !g.ROUGH[id] && id !== 'odell')) out.push(id + (three() ? ' has no model to show' : ' is still a painting')); g.crewPage(.1); if (!three()) continue;
       for (let i = 0; i < 100 && g.STG.k < 1; i++) { g.crewPage(.1); if (g.STG.k < 1) await wait(50); } if (g.STG.k < 1) out.push(id + ' never turned up on the crew page');
     }
     if (where() !== before) out.push('the crew page moved somebody');

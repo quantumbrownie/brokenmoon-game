@@ -18,13 +18,16 @@ const PLAY = {
   ships: `__g.hangar();${step(20)}__g.draw();`,
   home: `__g.home('home');${step(20)}__g.draw();`,
   ink: `window.__change=1;__g.home('home');${step(5)}__g.draw();document.getElementById('fade').style.opacity=1;${wait}__g.draw();`,
-  crew: `__g.home('crew');for(const id of Object.keys(__g.CREW3).filter(id=>!__g.ROUGH[id])){[...document.querySelectorAll('.faces button')][__g.PIL.ids.indexOf(id)].click();for(let i=0;i<120&&__g.STG.k<1;i++){${wait}__g.crewPage(.1)}if(__g.STG.k<1)throw new Error(id+' did not turn up on the crew page')}`,
+  crew: `__g.home('crew');for(const id of Object.keys(__g.CREW3).filter(id=>!__g.ROUGH[id])){[...document.querySelectorAll('.faces button')][__g.PIL.ids.indexOf(id)].click();__g.crewPage(.1);/* forget the last one */for(let i=0;i<120&&__g.STG.k<1;i++){${wait}__g.crewPage(.1)}if(__g.STG.k<1)throw new Error(id+' did not turn up on the crew page')}`,
+  // the more detailed men, which only WebGPU loads by itself
+  fine: `for(const c of Object.values(__g.CREW3))if(c[2])c[0]=c[2];`,
   // the flat pictures only show when a model won't load
   flat: `for(const id of Object.keys(__g.CREW3))__g.C3F[id]=1;__g.home('home');${step(5)}__g.walkOn();${step(1)}__g.draw();`,
   jump: `__g.hangar();${step(20)}__g.jumpShip();for(let i=0;i<30;i++){${step(1)}if(i%6==0)__g.draw()}`,
   deck: walk('rookery', '0'), street: walk('rookdrum', '0'), ring: walk('rookring', '!__g.RLS.on'), mantle: walk('rookmant', '!__g.MLS.on'),
   rooms: inside + `for(const z of[0,-4.4,-7,-9.6,-14]){Object.assign(__g.WALK,{x:0,z:z*1.36,y:0,vx:0,vz:0});${step(14)}__g.draw()}` + climb(1) + `for(const z of[2.5,1,-.4]){Object.assign(__g.WALK,{x:0,z:z*1.36,y:z>1?0:3.1,vx:0,vz:0});${step(14)}__g.draw()}` + climb(0),
 };
+PLAY.fine += PLAY.crew;
 for (const id of ['rookring', 'rookdrum', 'rookmant']) PLAY['outside ' + id] = `__g.SAVE.rook='${id}';__g.hangar();${step(30)}__g.draw();__g.home('home');${step(10)}__g.draw();`;
 for (let i = 0; i < 4; i++) PLAY['missions ' + i] = `document.getElementById('hf').click();/* out of the hangar the way a player goes, so the dust around the ship is there too */for(let m=${i};m<__g.MS.length;m+=4){__g.start(m);${step(60)}__g.draw();${step(60)}__g.draw()}`;
 
