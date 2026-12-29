@@ -617,6 +617,19 @@ const steps = async page => {
       for (let i = 0; i < 90; i++) { b.cd = 99; tick(1 / 60); if (i < 45) continue; v += Math.hypot(b.vx, b.vz) / 45; const f = []; drawBot(b, G.t, (n, M) => { if (n === (ty === 'bulk' ? 'limb' : 'shin')) f.push(V3(0, -1, 0).applyMatrix4(M)); }); S.push(ty === 'bulk' ? [f[1], f[5]] : f); }
       still(b.d.n, S, v, botGait(b).st * .6);
     }
+    // standing and turning: a foot is either still or being lifted, and never left behind
+    clear(); let lift = 0, slip = 0, out = 0, was = null;
+    for (let i = 0; i < 150; i++) {
+      P.yaw += i > 20 && i < 80 ? .05 : 0; P.aimT = 1; tick(1 / 60); if (i < 20) { was = null; continue; } HR.g.updateMatrixWorld(true);
+      const f = ['footL', 'footR'].map(n => V3().copy(HR.rg.gp[HR.rg.ID[n]]).applyMatrix4(HR.g.matrixWorld)), low = Math.min(f[0].y, f[1].y);
+      if (was) f.forEach((a, k) => { const c = was[k]; if (a.y - low > .012 || c.y - low > .012) lift++; else slip = Math.max(slip, Math.hypot(a.x - c.x, a.z - c.z)); });
+      out = Math.max(out, ...f.map(a => Math.hypot(a.x - P.p.x, a.z - P.p.z))); was = f;
+    }
+    if (!lift || slip > .02 || out > .5) bad.push(`turning on the spot: ${lift} frames with a foot up, a foot on the ground slid ${(slip * 100).toFixed(1)} cm, the furthest was ${out.toFixed(2)} m out`);
+    // a hit rocks him away from it, and doesn't turn him round
+    clear(); P.bl = 1; P.mh = 1; for (let i = 0; i < 30; i++) tick(1 / 60); const F0 = P.face, top = () => V3().copy(HR.rg.gp[HR.rg.ID.head]).applyMatrix4(HR.g.matrixWorld).z - P.p.z, z0 = top(); P.inv = 0; hurtMe(14, { x: P.p.x, z: P.p.z + 3 }); let zz = 0;
+    for (let i = 0; i < 20; i++) { tick(1 / 60); HR.g.updateMatrixWorld(true); zz = Math.min(zz, top() - z0); }
+    if (zz > -.06 || Math.abs(P.face - F0) > .1) bad.push(`a hit from the front moves his head ${(zz * 100).toFixed(0)} cm and turns him ${Math.round(Math.abs(P.face - F0) * 57)} degrees`);
     clear(); IN.fire = 1; let g = 9;
     for (let i = 0; i < 60; i++) { tick(1 / 60); if (i < 20) continue; const h = V3().copy(HR.rg.gp[HR.rg.ID.handL]).applyMatrix4(HR.g.matrixWorld), d = V3().subVectors(HR.wp.gun[0].tip, h); g = Math.min(g, Math.abs(d.y / d.length())); }
     if (g > .12) bad.push(`the gun points ${Math.round(g * 57)} degrees off`);
