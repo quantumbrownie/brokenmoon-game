@@ -9,7 +9,7 @@ const RS=1e-3,DSYS=2.9e-3,DMIN=3.2e-4,DMAX=1.5e5,GC=26673; // a solar system is 
 const HOST=new Map(DATA.hosts.map((h,i)=>[h[0],i]));
 const sysOf=n=>{const h=DATA.hosts[HOST.get(n)];return{name:h[0],alt:h[7],x:Math.fround(h[1]),y:Math.fround(h[2]),z:Math.fround(h[3]),T:h[4],R:h[5],P:h[6]}};
 const starOf=q=>q[7]&&HOST.has(q[0])?sysOf(q[0]):{name:q[0],x:Math.fround(q[1]),y:Math.fround(q[2]),z:Math.fround(q[3]),T:Math.round(4600*(1/(.92*q[5]+1.7)+1/(.92*q[5]+.62))),R:0,P:null,con:q[6],M:q[4]};
-const PL=opt.places.map(p=>{const s=p.star!='Achird'&&HOST.has(p.star)?sysOf(p.star):starOf(DATA.named.find(q=>q[0]==p.star));s.P=(s.P||[]).map(q=>p.mark&&p.mark[q[0]]?[...q.slice(0,6),p.mark[q[0]]]:q).concat(p.made||[]);if(p.R)s.R=p.R;return{...p,s,d:Math.hypot(s.x,s.y,s.z)}});
+const PL=opt.places.map(p=>{const s=p.xyz?{name:p.star,x:Math.fround(p.xyz[0]),y:Math.fround(p.xyz[1]),z:Math.fround(p.xyz[2]),T:p.T,R:p.R,P:null}:p.star!='Achird'&&HOST.has(p.star)?sysOf(p.star):starOf(DATA.named.find(q=>q[0]==p.star));s.P=(s.P||[]).map(q=>p.mark&&p.mark[q[0]]?[...q.slice(0,6),p.mark[q[0]]]:q).concat(p.made||[]);if(p.R)s.R=p.R;return{...p,s,d:Math.hypot(s.x,s.y,s.z)}});
 // where the story is: next is {i: which place, n: the job, k: its number, of: how many} or nothing once it's all done, last is the place before it, later the stars it hasn't reached
 const NX=opt.next,NP=NX&&PL[NX.i],LP=PL[opt.last],HP=PL[opt.here],ME=LP||PL[0]/* where you are: your last job, wherever the Rookery's parked */,LATER=(opt.later||[]).map(n=>HOST.has(n)?sysOf(n):starOf(DATA.named.find(q=>q[0]==n)));
 const placeOf=s=>PL.find(p=>p.s.name==s.name),PUBAT=(k=>k&&(k.fin?HP:k))(PL.find(p=>p.star=='KELT-9'));// the pub waits at KELT-9 until it's saved, then stays with the Rookery
