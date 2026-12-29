@@ -17,7 +17,7 @@ const DPOSE={
  hand:{rax:0.84,rex:0.04,raz:-0.11,hx:.06,ray:-0.5,raw:-0.54,rey:0.54,rhx:0.41,rhz:0.3},handT:{rax:0.69,rex:0.4,lax:0.69,lex:0.5,hx:.10,lay:-0.75,laz:0.08,law:0.06,ley:-0.55,lhx:-0.16,lhz:0.6,ray:-0.62,raz:-0.19,raw:0.03,rey:-0.38,rhx:0.21,rhz:0.6},sipS:{rax:.96,ray:-.30,raz:.54,raw:-.54,rex:1.45,rey:1.05,lax:.05,lex:.25,hx:.05},
  // the wing
  wipe:{lax:.55,rax:.55,lay:-.5,ray:-.5,lex:1.1,rex:1.1,hx:.25},near:{lax:0.78,lex:0.24,rax:0.89,rex:0.04,hx:.14,ray:-0.58,raz:0.03,raw:0.34,rey:1.09,rhx:0.29,rhz:-0.07,lay:-0.2,laz:0.04,law:-0.02,ley:-0.11,lhx:0.52,lhz:0.19},nearT:{lax:0.61,lex:1.34,rax:0.87,rex:0.56,hx:-.05,lay:-0.43,laz:-0.12,law:0.11,ley:0.16,lhx:0.25,lhz:-0.05,ray:-0.05,raz:0.3,raw:0.09,rey:0.19,rhx:0.2,rhz:-0.04},
- kiss:{hx:.17,hz:.38,hy:.08,sx:.14,cx:.08,lax:.85,lay:-.56,laz:.06,law:-.14,lex:1.84,ley:-.4,lhx:-.16,lhz:.26,rax:.4,ray:-.25,raz:-.1,raw:.07,rex:.57,rey:-.17,rhx:.4,rhz:.04,shut:1},kissT:{ry:.006,lfp:.12,rfp:.12,lfy:.008,rfy:.008,hx:-.17,hz:.28,hy:.06,sx:.09,cx:.02,lax:.12,lay:-.52,laz:-.04,law:-.13,lex:2.2,ley:-.17,lhx:.19,lhz:.11,rax:1.02,ray:-.05,raz:.39,raw:-.06,rex:1.87,rey:-.07,rhx:-.55,rhz:.05,shut:1}};
+ kiss:{hx:.17,hz:.38,hy:.08,sx:.14,cx:.10,lax:.85,lay:-.56,laz:.06,law:-.14,lex:1.84,ley:-.4,lhx:-.16,lhz:.26,rax:.4,ray:-.25,raz:-.1,raw:.07,rex:.57,rey:-.17,rhx:.4,rhz:.04,shut:1},kissT:{ry:.006,lfp:.12,rfp:.12,lfy:.008,rfy:.008,hx:-.17,hz:.28,hy:.06,sx:.09,cx:.02,lax:.12,lay:-.52,laz:-.04,law:-.13,lex:2.2,ley:-.17,lhx:.19,lhz:.11,rax:1.02,ray:-.05,raz:.39,raw:-.06,rex:1.87,rey:-.07,rhx:-.55,rhz:.05,shut:1}};
 for(const a of['grab','grabT'])DPOSE[a+'L']={...DPOSE[a],hx:-.02,hy:DPOSE[a].hy*-1.2};DPOSE.gazeL={...DPOSE.gaze,hy:.55,cy:.15};
 // ---- the scenes. at: where each of them is, in metres, and which way he faces (0 is towards the hatch, along +z). cam: [from, to, half of what has to fit across, as an angle, how far it creeps in, how tall the view is]
 // a beat: w and t are who says what. d is how long it lasts, or how long it waits after the line. moss and teo are poses, go is where they step to, c is the camera
@@ -67,12 +67,19 @@ function duProp(n,o){let p=DU.P[n];if(p&&p.parent)p.parent.remove(p);if(!o)retur
 const duQ=new T.Quaternion(),duE=new T.Euler(),duV=v3();
 function duHold(){for(const n in DU.P){const p=DU.P[n],o=p.o;if(!p.parent||!o||!o.on)continue;const L=LIV[o.on],i=L.rg.ID[o.j],k=GSC/L.g.scale.x;if(o.up)p.quaternion.set(0,0,0,1);else p.quaternion.copy(L.rg.gq[i]);p.position.copy(L.rg.gp[i]).add(duV.set(...o.at).multiplyScalar(k).applyQuaternion(L.rg.gq[i]));p.quaternion.multiply(duQ.setFromEuler(duE.set(...(o.r||[0,0,0]))))}}
 const duDrop=()=>{for(const n in DU.P)duProp(n)};
+// Moss's face is modelled in an open grin, which won't do for a kiss, so his lips meet for that. t, b: where his top lip ends and his bottom lip begins, in the middle. w: half the width of the grin
+const GRIN={moss:{t:1.0083,b:.9932,w:.0262}};
+function duLips(id,k){const m=GRIN[id];if(!m)return;const g=LIV[id].g.children[0].geometry,A=g.attributes.position,P=A.array;let L=g._lip;
+ if(!L){L=g._lip=[];for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2],q=x/m.w;if(Math.abs(q)>=1||y<m.b-.030||y>m.t+.014||z<.012)continue;const h=(m.t-m.b)*(1-q*q),lo=m.t-h,e=u=>{u=clamp(u);return 1-u*u*(3-2*u)};let dy=0,dz=0;
+   if(y>=m.t-.0004)dy=-.30*h*e((y-m.t)/.013);else if(y<=lo)dy=.70*h*e((lo-y)/.028);else{dy=m.t-.30*h-y;dz=-.006*Math.min(1,h/.004)}// what is in between, his teeth, goes back behind them
+   if(dy||dz)L.push(i,y,z,dy,dz)}L.k=0;L.a=1e9;L.z=0;for(let j=0;j<L.length;j+=5){L.a=Math.min(L.a,L[j]);L.z=Math.max(L.z,L[j]+3)}}
+ if(k<.004)k=0;if(k>.996)k=1;if(k==L.k||!L.length)return;L.k=k;for(let j=0;j<L.length;j+=5){P[L[j]+1]=L[j+1]+L[j+3]*k;P[L[j]+2]=L[j+2]+L[j+4]*k}A.updateRange.offset=L.a;A.updateRange.count=L.z-L.a;A.needsUpdate=true}
 // ---- one body: every number is on a spring towards the pose, so one runs into the next. look turns his head; talk moves his mouth
 function duBody(id,dt){const L=LIV[id],s=DU.S[id]||(DU.S[id]={p:{},v:{},T:Math.random()*9,nb:2,bl:0}),rg=L.rg,sc=L.g.scale.x;s.T+=dt;let o=DPOSE[s.n]||DPOSE.easy;if(typeof o=='function')o=o(s.T-s.t0);
  const t={...rg.P0,lfw:.10,rfw:-.10};if(o.sit)Object.assign(t,duSit(o.sit*GSC,rg,sc));Object.assign(t,o);if(s.look){t.hy+=s.look[0];t.hx+=s.look[1]}
  const b=Math.sin(s.T*1.55),w=s.w||6.5,n=s.go?1:0;s.go=0;for(const q of rg.K){if(n){s.p[q]=t[q];s.v[q]=0}else{let h=Math.min(dt,.1)/3;for(let i=0;i<3;i++){s.v[q]+=((t[q]-s.p[q])*w*w-s.v[q]*2*w)*h;s.p[q]+=s.v[q]*h}}}
  const p={...s.p};p.cx-=.012*b;p.hx+=.010*b;p.laz+=.008*b;p.raz+=.008*b;L.rg.solve(p,dt,0);
- s.nb-=dt;if(s.nb<0){s.bl=1;s.nb=2+Math.random()*3.6}s.bl=Math.max(0,s.bl-dt/.17);s.sh=(s.sh||0)+((o.shut||0)-(s.sh||0))*(1-Math.exp(-dt*7));L.U.bk.value=Math.max(s.sh,s.bl>0?Math.sin(PI*s.bl):0);
+ s.nb-=dt;if(s.nb<0){s.bl=1;s.nb=2+Math.random()*3.6}s.bl=Math.max(0,s.bl-dt/.17);s.sh=(s.sh||0)+((o.shut||0)-(s.sh||0))*(1-Math.exp(-dt*7));L.U.bk.value=Math.max(s.sh,s.bl>0?Math.sin(PI*s.bl):0);duLips(id,s.sh);
  const c=RAD.cur,m=c&&c.id==id&&c.n<c.tx.length?Math.max(0,Math.sin(s.T*13)*.6+Math.sin(s.T*8.3+1)*.5)*(.55+.45*Math.sin(s.T*2.1)):0;s.mo=(s.mo||0)+(Math.min(1,m*1.6)-(s.mo||0))*(1-Math.exp(-dt*22));L.U.mo.value=s.mo}
 const duSit=(h,rg,sc)=>({ry:(h+.10)/sc-rg.piv[0].y,rp:-.10,sx:.06,cx:.04,lfz:.27,rfz:.29,lfy:Math.max(0,h/sc-.33),rfy:Math.max(0,h/sc-.33),lfx:.02,rfx:-.03,lfw:.12,rfw:-.16,lax:.34,rax:.34,laz:.16,raz:.16,lex:.72,rex:.72});
 const duPose=(id,n)=>{const s=DU.S[id]||(DU.S[id]={p:{},v:{},T:Math.random()*9,nb:2,bl:0,go:1});if(s.n!=n){s.n=n;s.t0=s.T}return s};
@@ -90,7 +97,7 @@ function duStep(dt){const W=WALK,s=DU.on;if(W.menu)return;if(DU.hush){DU.hush=0;
  for(const id of['moss','teo']){const o=DU[id];if(o.f&&o.m<1){o.m=Math.min(1,o.m+dt/.9);const k=ss(0,1,o.m);o.x=mix(o.f[0],o.a[0],k);o.z=mix(o.f[1],o.a[1],k);o.F=o.f[2]+wrapA(o.a[2]-o.f[2])*k}duPlace(id,o.x,o.z,o.F);duBody(id,dt)}duHold();if(DU.t>=DU.d)duNext()}
 // it counts once you've seen it out, or skipped it. Afterwards you're on your feet and he goes back to what he was doing
 function duEnd(){const s=DU.on;if(!s||WALK.mv_)return;duFade(()=>{const k=DU.k,a=s.end;RAD.clear();duDrop();DU.on=null;document.body.classList.remove('duo');(SAVE.duo||(SAVE.duo={}))[k]=1;save();duCalm();const W=WALK;Object.assign(W,{x:a[0]*GSC,z:a[1]*GSC,F:a[2],y:a[2]+PI,p:-.08,cd:null,cs:null,...GSTILL});W.f=W.sf=WKF;galFolk();WSP=galSpots()})}
-function duCalm(){for(const id of['moss','teo'])if(LIV[id]){LIV[id].U.bk.value=0;LIV[id].U.mo.value=0;LIV[id].tk=0}}
+function duCalm(){for(const id of['moss','teo'])if(LIV[id]){LIV[id].U.bk.value=0;LIV[id].U.mo.value=0;LIV[id].tk=0;duLips(id,0)}}
 const duOff=()=>{duDrop();if(DU.on){DU.on=null;duCalm()}document.body.classList.remove('duo');DU.S={}};
 // where it's watched from. A wide shot on a wide screen is opened up on an upright phone, so nobody is cut off
 function duCam(){const c=DU.c,S=GSC;if(!c)return;const k=calm?0:clamp(DU.ct/9,0,1)*(c[3]||0),p=v3(...c[0]),q=v3(...c[1]);p.lerp(q,k);for(const v of[p,q]){v.multiplyScalar(S).add(HBP);v.y+=WKF}cam.position.copy(p);cam.up.set(0,1,0);cam.lookAt(q);const f=Math.max(c[4]||38,2*Math.atan(Math.tan(c[2])/cam.aspect)*180/PI);fov=cam.fov=Math.min(92,f);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
