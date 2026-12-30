@@ -3850,7 +3850,7 @@ function blStep(dt){const B=BLV,q=FOLK.find(q=>q.id=='barty');if(!B.g||!q||q.g3!
 // lid and hair: colours, as painted. brow: hair starts above this in front. own: he has painted blinks of his own (HEAD_)
 const EYES={
 barty:{e:[[-34.3,1053.3,-14.2,1049.6,1054,1048.5,-23.4,1052.4,4.6,46.5,53.1,54.1],[32.3,1053.3,11.6,1049.6,1054,1048.5,21.4,1052.4,4.6,44.2,53.2,54.2]],lid:[.93,.80,.71],hair:[.66,.66,.68],brow:1066,own:1},
-moss:{m:[0,1000.4,.9,19],e:[[-29.6,1044.1,-11.2,1043.6,1047.9,1041.6,-18.4,1045.5,3.8,34.1,40.5,38.8],[30.1,1044.1,11.7,1043.3,1047.9,1041.7,18.8,1045.7,3.7,34,40.4,39.9]],lid:[.80,.60,.49],hair:[.13,.27,.24],brow:1063},
+moss:{m:[0,1005,1.5,20],e:[[-34.9,1053.3,-12.8,1050.9,1056.8,1049,-22.2,1052.5,3.9,33,42.9,47.4],[35.3,1053.4,13.3,1050.8,1056.8,1049,22.5,1052.6,3.9,33,43.5,47.5]],lid:[.88,.66,.53],hair:[.13,.27,.24],brow:1066},
 teo:{m:[-.6,998.5,.5,11],e:[[-32,1039.8,-13,1037,1042,1035,-21.7,1038.7,4.2,36.3,44.4,41],[30.8,1040,10.5,1036.9,1042.1,1035,19.6,1038.8,4.2,34.8,44.5,41.3]],lid:[.79,.59,.45],hair:[.14,.13,.14],brow:1052},
 jun:{m:[.5,1000.4,-1,11.5],e:[[-34.9,1047.5,-10.9,1041.5,1047.5,1040.9,-21.3,1045,4.5,34.8,39,40],[35.7,1047,12.2,1041.5,1047.1,1040.9,22.1,1044.9,4.5,35.8,38.7,39.9]],lid:[.86,.71,.61],hair:[.13,.13,.16],brow:1058},
 ishaan:{m:[0,1004,.2,11],e:[[-31,1048.7,-10,1047.5,1050.5,1046.2,-19.5,1048.9,3.9,35.9,31.2,41.3],[30.5,1049,10,1047.5,1050.6,1046.1,20,1048.9,3.9,35.5,31.1,41.1]],lid:[.66,.46,.33],hair:[.17,.14,.13],brow:1059},
@@ -5027,7 +5027,7 @@ const duQ=new T.Quaternion(),duE=new T.Euler(),duV=v3();
 function duHold(){for(const n in DU.P){const p=DU.P[n],o=p.o;if(!p.parent||!o||!o.on)continue;const L=LIV[o.on],i=L.rg.ID[o.j],k=GSC/L.g.scale.x;if(o.up)p.quaternion.set(0,0,0,1);else p.quaternion.copy(L.rg.gq[i]);p.position.copy(L.rg.gp[i]).add(duV.set(...o.at).multiplyScalar(k).applyQuaternion(L.rg.gq[i]));p.quaternion.multiply(duQ.setFromEuler(duE.set(...(o.r||[0,0,0]))))}}
 const duDrop=()=>{for(const n in DU.P)duProp(n)};
 // Moss's face is modelled in an open grin, which won't do for a kiss, so his lips meet for that. t, b: where his top lip ends and his bottom lip begins, in the middle. w: half the width of the grin
-const GRIN={moss:{t:1.0083,b:.9932,w:.0262}};
+const GRIN={moss:{t:1.0098,b:1.0002,w:.0270}};
 function duLips(id,k){const m=GRIN[id];if(!m)return;const g=LIV[id].g.children[0].geometry,A=g.attributes.position,P=A.array;let L=g._lip;
  if(!L){L=g._lip=[];for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2],q=x/m.w;if(Math.abs(q)>=1||y<m.b-.030||y>m.t+.014||z<.012)continue;const h=(m.t-m.b)*(1-q*q),lo=m.t-h,e=u=>{u=clamp(u);return 1-u*u*(3-2*u)};let dy=0,dz=0;
    if(y>=m.t-.0004)dy=-.30*h*e((y-m.t)/.013);else if(y<=lo)dy=.70*h*e((lo-y)/.028);else{dy=m.t-.30*h-y;dz=-.006*Math.min(1,h/.004)}// what is in between, his teeth, goes back behind them
