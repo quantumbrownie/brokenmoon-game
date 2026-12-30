@@ -68,7 +68,7 @@ const duQ=new T.Quaternion(),duE=new T.Euler(),duV=v3();
 function duHold(){for(const n in DU.P){const p=DU.P[n],o=p.o;if(!p.parent||!o||!o.on)continue;const L=LIV[o.on],i=L.rg.ID[o.j],k=GSC/L.g.scale.x;if(o.up)p.quaternion.set(0,0,0,1);else p.quaternion.copy(L.rg.gq[i]);p.position.copy(L.rg.gp[i]).add(duV.set(...o.at).multiplyScalar(k).applyQuaternion(L.rg.gq[i]));p.quaternion.multiply(duQ.setFromEuler(duE.set(...(o.r||[0,0,0]))))}}
 const duDrop=()=>{for(const n in DU.P)duProp(n)};
 // Moss's face is modelled in an open grin, which won't do for a kiss, so his lips meet for that. t, b: where his top lip ends and his bottom lip begins, in the middle. w: half the width of the grin
-const GRIN={moss:{t:1.0083,b:.9932,w:.0262}};
+const GRIN={moss:{t:1.0098,b:1.0002,w:.0270}};
 function duLips(id,k){const m=GRIN[id];if(!m)return;const g=LIV[id].g.children[0].geometry,A=g.attributes.position,P=A.array;let L=g._lip;
  if(!L){L=g._lip=[];for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2],q=x/m.w;if(Math.abs(q)>=1||y<m.b-.030||y>m.t+.014||z<.012)continue;const h=(m.t-m.b)*(1-q*q),lo=m.t-h,e=u=>{u=clamp(u);return 1-u*u*(3-2*u)};let dy=0,dz=0;
    if(y>=m.t-.0004)dy=-.30*h*e((y-m.t)/.013);else if(y<=lo)dy=.70*h*e((lo-y)/.028);else{dy=m.t-.30*h-y;dz=-.006*Math.min(1,h/.004)}// what is in between, his teeth, goes back behind them
