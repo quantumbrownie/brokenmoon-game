@@ -15,7 +15,7 @@ async function gpuR(cv,O_={}){const full_=O_.full||QS,file=O_.file||'gpushaders.
  if(!navigator.gpu)return null;const ad=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!ad)return null;const dv=await ad.requestDevice();
  if(!window.GPUSH)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=file;s.onload=ok;s.onerror=()=>no(new Error(file));document.head.append(s)});
  const Q=dv.queue,TU=GPUTextureUsage,BU=GPUBufferUsage,CF=navigator.gpu.getPreferredCanvasFormat(),ctx=cv.getContext('webgpu');if(!ctx)return null;ctx.configure({device:dv,format:CF,alphaMode:'opaque'});
- dv.addEventListener('uncapturederror',e=>{if((R_.errors=(R_.errors||0)+1)<6)console.error('WebGPU: '+e.error.message.slice(0,600))});dv.lost.then(i=>{if(i.reason!='destroyed'){console.warn('WebGPU stopped: '+i.message);try{sessionStorage.ldgl=1}catch(e){}location.reload()}});
+ dv.addEventListener('uncapturederror',e=>{if((R_.errors=(R_.errors||0)+1)<6)console.error('WebGPU: '+e.error.message.slice(0,600))});addEventListener('pagehide',e=>{if(!e.persisted)dv.destroy()});dv.lost.then(i=>{if(i.reason!='destroyed'){console.warn('WebGPU stopped: '+i.message);try{sessionStorage.ldgl=1}catch(e){}location.reload()}});
  let ids=0,enc=null,A=new Float32Array(1<<19),AI=new Int32Array(A.buffer),n=0,UB=null,cur=null,side_=0,wipe=false;const wipeC=[0,0,0,1];
  // ---- every draw's numbers go into one long buffer, sent in one go just before the drawing itself
  const room=()=>{UB=dv.createBuffer({size:A.byteLength,usage:BU.UNIFORM|BU.COPY_DST});for(const p of PG.values())p.g0=null},PG=new Map();

@@ -3,7 +3,7 @@ const cv=document.getElementById('c');let R=null;
 // WebGPU where it works and is switched on (DRAW in gpu.js), WebGL everywhere else
 // phones keep WebGL: on an iPhone 14 Pro WebGPU was level at best, and up to 7% slower. It goes by touch and screen size, as an iPad can call itself a Mac
 async function getR(){if(DRAW.want(PHONE))try{R=await gpuR(cv)}catch(e){console.warn('Drawing with WebGL instead. '+(e&&e.message||e));/* a canvas WebGPU has begun with can't change over: start again */if(cv.getContext('webgpu')){let ok=0;try{sessionStorage.ldgl=1;ok=1}catch(x){}if(ok){location.reload();await new Promise(()=>{})}}}
- if(!R){R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});R.outputEncoding=T.LinearEncoding;R.autoClear=false;R.info.autoReset=false}DRAW.used=!!R.isGPU}
+ if(!R){R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});R.outputEncoding=T.LinearEncoding;R.autoClear=false;R.info.autoReset=false;const r=R;addEventListener('pagehide',e=>{if(!e.persisted)r.forceContextLoss()})}DRAW.used=!!R.isGPU}
 const SC=new T.Scene();SC.matrixWorldAutoUpdate=true;const CAM=new T.PerspectiveCamera(60,1,.12,900),SHC=new T.OrthographicCamera(-22,22,16,-9,1,130),RFC=new T.PerspectiveCamera(60,1,.12,400);SHC.layers.set(LAY.S);RFC.layers.set(LAY.R);
 const QL={k:1,out:0,dpr:Math.min(devicePixelRatio||1,2),rf:1,sh:1536,ms:4};let W=1,H=1,RT=null,B1,B2,RF,SH;
 const quad=new T.Mesh(new T.PlaneGeometry(2,2)),QS=new T.Scene(),QC=new T.OrthographicCamera(-1,1,1,-1,0,1);quad.frustumCulled=false;QS.add(quad);const QV='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
