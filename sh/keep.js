@@ -27,11 +27,17 @@ async function kpOpen(){const C=window.claude;if(GAL||!C||!C.use){kpSet(kpHere()
  if(!kpWon(SAVE)&&G.mode=='title'){$('go').disabled=true;$('go').textContent='Finding your game';KP.wait=setTimeout(kpGo,9000)}
  try{const[db,user]=await Promise.all([C.use('db'),C.use('user')]),id=db&&user&&await user.id();if(!id)throw 0;const doc=db.doc('data/users/'+id+'/brokenmoon');
   doc.onSnapshot(q=>{const m=q.metadata||{},d=q.exists&&q.data(),was=KP.ready;if(m.hasPendingWrites)return;
-   if(d&&JSON.stringify(d)!=KP.sent)kpTake(JSON.parse(JSON.stringify(d)),!was&&G.mode=='title');
+   if(d&&JSON.stringify(d)!=KP.sent){const c=JSON.parse(JSON.stringify(d));was?delete c.run:kpEnded(c);kpTake(c,!was&&G.mode=='title')}
    if(!m.fromCache&&!was){KP.db=doc;KP.ready=1;if(d||kpWon(SAVE))kpUp();else kpSet('on')}
    if(d||!m.fromCache)kpGo()},()=>{KP.db=null;KP.ready=0;clearTimeout(KP.tm);kpSet(kpHere());kpGo()})}
  catch(e){kpSet(kpHere());kpGo()}}
 // say so on the page after a job if it isn't safe, and in the settings either way
 {const D=PAGES.done;PAGES.done=h=>{D(h);const b=h.querySelector('.box');if(b&&!GAL&&(KP.st=='late'||KP.st=='none'||KP.st=='local'&&kpWon(SAVE)<2)){const p=el('p','sub kp',kpText());b.append(p)}}}
 {const S=setShip;setShip=function(...a){S(...a);const m=MINE&&MINE.join();if(!GAL&&m&&m!=(SAVE.ship||[]).join()){SAVE.ship=[...MINE];save()}}}
-if(!GAL)kpOpen();
+// ---- if the game stops in the middle of a job, know which one next time. run: the job going on now, hid once you've switched away. stops: the last few that never ended. errs: the last few faults
+const kpRun=n=>{if(GAL||!n&&!SAVE.run)return;if(n)SAVE.run={n,t:Date.now(),gpu:DRAW.used?1:0};else delete SAVE.run;save()};let kpStop=null;
+const kpEnded=d=>{const r=d.run;if(!r)return;delete d.run;if(!(d.stops||[]).some(q=>q.t==r.t))d.stops=[...(d.stops||[]),r].slice(-5);if(!r.hid)kpStop=r};
+{const s=start,d=dusk,h=home,g=ring;start=function(i){s(i);kpRun(MS[i].n)};dusk=function(p){d(p);if(LDF||!RGF&&!G.go)kpRun((wayFoot(LDB().place)||{}).n||'Long Dusk')};ring=function(){g();kpRun('Ringfall')};home=function(t){h(t);kpRun(0)}}
+{let n=0;const e=m=>{if(n++>2||GAL)return;SAVE.errs=[...(SAVE.errs||[]),{m:String(m).slice(0,200),n:(SAVE.run||{}).n||G.mode,t:Date.now()}].slice(-5);save()};addEventListener('error',x=>x.message&&e(x.message+' '+(x.lineno||'')+':'+(x.colno||'')));addEventListener('unhandledrejection',x=>e(x.reason&&x.reason.message||x.reason))}
+document.addEventListener('visibilitychange',()=>{if(!SAVE.run)return;if(document.hidden)SAVE.run.hid=1;else delete SAVE.run.hid;save()});
+if(!GAL){kpEnded(SAVE);titleSay();kpOpen()}

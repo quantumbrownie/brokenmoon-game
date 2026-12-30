@@ -319,6 +319,10 @@ const keeping = async page => {
   await visit('ok', two, { ...six, t: 2000, scrap: 50 }); await st('on'); want(await page.evaluate(() => __g.nextJ().n === 'Twenty Per Cent Off' && __store.doc.scrap === 50), 'an old save online won');
   // no answer yet is not the same as nothing there: write nothing until it's sure
   await visit('slow', six); await page.waitForTimeout(400); await page.evaluate(() => __g.save()); want(await page.evaluate(() => !__store.sets.length), 'it wrote over a save it had not read'); await page.evaluate(() => __store.tell()); await st('on'); want(/^Carry on/.test(await title()), 'a late answer was ignored');
+  // the game stops dead in the middle of a job: next time it says which. Switching away first doesn't count
+  await visit('ok', { ...six, run: { n: 'Salt sea', t: 5 } }); await st('on'); want(/stopped during Salt sea/.test(await title()) && await page.evaluate(() => !__g.SAVE.run && __g.SAVE.stops.length === 1 && !__store.doc.run), 'after a crash the title said ' + await title());
+  r = await page.evaluate(() => { __g.start(__g.nextJ().i); const a = (__g.SAVE.run || {}).n; __g.home('home'); return [a, !!__g.SAVE.run].join(); }); want(r === 'Twenty Per Cent Off,false', 'the job going on was noted as ' + r);
+  await visit('ok', { ...six, run: { n: 'Salt sea', t: 5, hid: 1 } }); await st('on'); want(!/stopped/.test(await title()), 'closing the app counted as a crash');
   // people who can't keep things there play as before, and are told where they stand
   await visit('view', null, two); await st('local'); await visit('none', null, null); await st('local'); want(/^Start\|false/.test(await title()), 'without a store the title said ' + await title());
   want(/may be lost/.test(await page.evaluate(() => { __g.home('home'); const h = document.createElement('div'); __g.sets(h); return h.textContent; })), 'the settings do not say where progress is kept');
