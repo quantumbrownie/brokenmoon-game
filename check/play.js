@@ -288,6 +288,43 @@ const story = async page => {
   want(await page.evaluate(() => __g.G.mode === 'play' && __g.G.ms === 0), 'nothing to fly once the story is over');
 };
 
+// your progress is kept online as well, so it comes back after the browser has forgotten everything (an app on an iPad does, when it closes)
+const keeping = async page => {
+  // a stand-in for the host's store: how is what it does, doc what it holds, sets every write
+  const visit = async (how, doc, mine) => {
+    await page.addInitScript(([how, doc, mine]) => {
+      localStorage.clear(); if (mine) localStorage.brokenmoon2 = JSON.stringify(mine);
+      const F = window.__store = { how, doc, sets: [], early: 0 }, snap = (d, c) => ({ exists: !!d, data: () => d && JSON.parse(JSON.stringify(d)), metadata: { fromCache: !!c, hasPendingWrites: false } });
+      const ref = { set: async d => { if (!F.told) F.early++; F.sets.push(d); if (F.how === 'down') throw { code: 'unavailable' }; if (F.how === 'view') throw { code: 'invalid_argument' }; F.doc = d; }, onSnapshot: next => { F.next = next; F.tell = () => { F.told = 1; next(snap(F.doc)); }; if (how === 'slow') setTimeout(() => next(snap(null, 1)), 50); else setTimeout(F.tell, 300); return () => {}; } };
+      window.claude = { use: async n => how === 'none' ? null : n === 'user' ? { id: async () => 'u1' } : { doc: p => (F.path = p, ref) } };
+    }, [how, doc, mine]);
+    await page.reload(); await shipReady(page);
+  };
+  const st = s => page.waitForFunction(s => __g.KP.st === s, s, { polling: 50, timeout: 15000 }), title = () => page.evaluate(() => [document.getElementById('go').textContent, document.getElementById('go').disabled, document.getElementById('t').textContent].join('|'));
+  const won = n => page.evaluate(n => { const S = JSON.parse(JSON.stringify(__g.SAVE)); for (const j of __g.WAY.slice(0, n)) j.p ? ((S.ld = S.ld || { best: {} }).best['barty' + (j.p === 'dusk' ? '' : '_' + j.p)] = { s: 900, t: 60, g: 'C' }) : j.i < __g.MS.findIndex(m => m.n === 'Second Class Post') ? S.md[j.i] = [1, 0, 0] : ((S.lo = S.lo || { at: 0, md: {} }).md[j.i - __g.MS.findIndex(m => m.n === 'Second Class Post')] = [1, 0, 0]); S.all = 0; S.scrap = 777; S.t = 1000; S.ship = ['tugger', null]; S.keep = ['longshore', 'rookery']; return S; }, n);
+  const six = await won(8), two = await won(2);
+  // nothing in the browser: the title waits, then carries on where you were, in the ship you were flying
+  await visit('ok', six); want(/^Finding your game\|true/.test(await title()), 'while looking the title said ' + await title()); await st('on');
+  want(/^Carry on\|false\|Next: Twenty Per Cent Off/.test(await title()), 'after the browser forgot, the title said ' + await title());
+  let r = await page.evaluate(() => [__g.SID, __g.SAVE.scrap, __store.path, __store.early, __store.sets.length]); want(r.slice(0, 4).join() === 'tugger,777,data/users/u1/brokenmoon,0' && r[4] < 2, 'it came back as ' + r);
+  // a job won goes online at once
+  await page.evaluate(() => { __g.start(__g.nextJ().i); __g.win(); }); await page.waitForFunction(() => __g.KP.sent && !__g.KP.busy && Object.keys(__store.doc.lo.md).length === 2, null, { polling: 50, timeout: 15000 });
+  // the store goes down: it says so, keeps trying, and gets there
+  await page.evaluate(() => { __store.how = 'down'; __g.SAVE.scrap = 5; __g.save(); }); await st('late'); await page.evaluate(() => { __g.home('done'); }); want(/hasn\u2019t gone through/.test(await page.evaluate(() => document.getElementById('hm').innerText)), 'a save that fails is kept quiet');
+  await page.evaluate(() => { __store.how = 'ok'; }); await st('on'); want(await page.evaluate(() => __store.doc.scrap === 5), 'the save never got there');
+  // another device got further: neither loses anything
+  await page.evaluate(d => { __g.SAVE.md[0] = [1, 1, 1]; __store.doc = d; __store.tell(); }, await won(12)); want(await page.evaluate(() => __g.nextJ().n === 'Just One Lap' && __g.SAVE.md[0].join() === '1,1,1' && __g.SAVE.scrap === 5), 'two devices do not add up');
+  // a new game here, played before the old one was found, doesn't replace it. An older one online doesn't undo a newer one here
+  await visit('ok', six, { ...two, md: {}, ld: { best: {} }, t: 9e15, scrap: 0 }); await st('on'); want(await page.evaluate(() => __g.nextJ().n === 'Twenty Per Cent Off' && __g.SAVE.scrap === 777), 'an empty new game won');
+  await visit('ok', two, { ...six, t: 2000, scrap: 50 }); await st('on'); want(await page.evaluate(() => __g.nextJ().n === 'Twenty Per Cent Off' && __store.doc.scrap === 50), 'an old save online won');
+  // no answer yet is not the same as nothing there: write nothing until it's sure
+  await visit('slow', six); await page.waitForTimeout(400); await page.evaluate(() => __g.save()); want(await page.evaluate(() => !__store.sets.length), 'it wrote over a save it had not read'); await page.evaluate(() => __store.tell()); await st('on'); want(/^Carry on/.test(await title()), 'a late answer was ignored');
+  // people who can't keep things there play as before, and are told where they stand
+  await visit('view', null, two); await st('local'); await visit('none', null, null); await st('local'); want(/^Start\|false/.test(await title()), 'without a store the title said ' + await title());
+  want(/may be lost/.test(await page.evaluate(() => { __g.home('home'); const h = document.createElement('div'); __g.sets(h); return h.textContent; })), 'the settings do not say where progress is kept');
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('full'); }; Object.defineProperty(window, 'localStorage', { get() { throw new Error('no'); } }); __g.save(); }); await st('none');
+};
+
 // the ship as home: Start wakes you in the galley, you fly from the pilot's seat, and a win brings you back to it
 const aboard = async page => {
   await shipReady(page);
@@ -1365,6 +1402,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Broken Moon: the crew page in 3D, with WebGPU', 'bm', crewStage, WEBGPU],
     ['Broken Moon: Long Dusk scores', 'bm', hubScores],
     ['Hangar: home, pages and crew', 'sh/out', homeAndCrew],
+    ['Broken Moon: progress is kept online', 'bm', keeping],
     ['Hangar: moving house', 'sh/out', moving],
     ['Hangar: ink between places', 'sh/out', changing],
     ['Hangar: sharpness follows speed', 'sh/out', pacing],
