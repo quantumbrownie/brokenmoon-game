@@ -3,7 +3,7 @@
 // These three belong together: cad = u*st/A. Change one without the others and the feet slide. big is Moss, who takes shorter steps
 const GAIT=(u,big=0)=>{const K=[[0,.64,.30],[.9,.61,.42],[1.9,.44,.48],[2.9,.33,.56],[4.6,.26,.64],[6,.24,.68]];let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const k=Math.max(0,Math.min(1,(u-K[i][0])/(K[i+1][0]-K[i][0]))),st=K[i][1]+(K[i+1][1]-K[i][1])*k,A=Math.min((K[i][2]+(K[i+1][2]-K[i][2])*k)*(1-.10*big),u*st/.72);return{st,A,cad:A>1e-4?Math.min(2.9,u*st/A):.72}};
 function ACTOR(M){const id=M.id,{P0,K}=M.rg,mk=o=>Object.assign({},P0,o),S=Math.sin,C=Math.cos,PI=Math.PI,big=id=='moss'?1:0,FX=M.rg.piv[M.rg.ID.footL].x;// FX: how far out his feet are when he just stands
- const AIM_={barty:1.35,moss:1.35,teo:1.31};// how far up his arms go to hold the barrel level
+ const AIM_={barty:1.35,moss:1.35,teo:1.31,vale:1.33};// how far up his arms go to hold the barrel level
  const CARRY={barty:{rax:-.42,ray:0,raz:.46,raw:0,rex:.42,rey:0,rhx:.35,rhy:0,rhz:0},moss:{rax:-.30,ray:0,raz:.48,raw:0,rex:.72,rey:0,rhx:.30,rhy:0,rhz:0}};
  // legs for any direction: dx,dz = local direction of travel, r = 0 walk .. 1 run
  const legs=(p,f,dx,dz,r,k,u_)=>{const fw=k*Math.abs(dz),TW=lp(.036,.022,r)+.012*big;// walking, feet land almost on one line. Any wider and he waddles
@@ -47,11 +47,11 @@ function ACTOR(M){const id=M.id,{P0,K}=M.rg,mk=o=>Object.assign({},P0,o),S=Math.
    if(big){p.rax=lp(p.rax,.55,h);p.raz=lp(p.raz,.42,h);p.rex=lp(p.rex,2.0,h);p.rhx=lp(p.rhx,.35,h)}
    if(id=='teo'){p.rax=lp(p.rax,.35,h);p.rex=lp(p.rex,1.25,h);p.raz=lp(p.raz,.20,h);p.lax=lp(p.lax,.35,h);p.lex=lp(p.lex,1.25,h);p.laz=lp(p.laz,.20,h)}}
   if(o.mh>0&&CARRY[id]){const h=o.mh*k*(1-(o.air||0)*.6),b=S(2*a)*.05*k;for(const q in CARRY[id])p[q]=lp(p[q],CARRY[id][q],h);p.rax+=b*h;p.rex+=b*h}// running with the blade out: held low and steady, only the other arm swings
-  if(o.dr>0&&id!='teo')for(const[q,v]of Object.entries(big?{rax:2.75,ray:-.1,raz:.35,rex:2.1,rhx:0,cy:-.12}:{rax:.75,ray:-1.0,raz:.10,rex:1.25,rhx:0,cy:.22}))p[q]=lp(p[q],v,o.dr);// reaching for it, or putting it away
+  if(o.dr>0&&id!='teo'&&id!='vale')for(const[q,v]of Object.entries(big?{rax:2.75,ray:-.1,raz:.35,rex:2.1,rhx:0,cy:-.12}:{rax:.75,ray:-1.0,raz:.10,rex:1.25,rhx:0,cy:.22}))p[q]=lp(p[q],v,o.dr);// reaching for it, or putting it away
   if(o.air){const j=o.air,u=cl(o.vy*.12,-1,1);p.lfy=lp(p.lfy,.13+.11*u,j);p.rfy=lp(p.rfy,u>0?.06-.09*u:.06-.03*u,j);p.lfz=lp(p.lfz,.09,j);p.rfz=lp(p.rfz,-.14-.07*Math.max(0,u),j);p.lfp=lp(p.lfp,.35,j);p.rfp=lp(p.rfp,.8,j);p.ry=lp(p.ry,.01,j);p.rp=lp(p.rp,.10-.10*u,j);p.laz=lp(p.laz,.65-.2*u,j);p.raz=lp(p.raz,.65-.2*u,j);p.lex=lp(p.lex,.8,j);p.rex=lp(p.rex,.8,j)}
   if(o.land>0){const j=o.land,d=j*j*j;p.ry-=.10*j+.12*d;p.rp+=.16*j+.14*d;p.laz+=.5*d;p.lax-=.3*d;if(!o.mh)p.raz+=.5*d;p.lfz+=.03*j;p.rfz-=.05*j;p.hx-=.1*j}
   if(o.aim){const j=o.aim,rc=o.rc*(id=='teo'?.45:1),tip=p.rp+p.sx+p.cx;/* leaning doesn't move the barrel */const L=(a,s,q)=>{p[a+'ax']=lp(p[a+'ax'],AIM_[id]+o.pit*.98+.10*rc+tip,q);p[a+'ay']=lp(p[a+'ay'],-.04+(o.ay||0)*s,q);p[a+'az']=lp(p[a+'az'],.04,q);p[a+'aw']=lp(p[a+'aw'],0,q);p[a+'ex']=lp(p[a+'ex'],.10+.30*rc,q);p[a+'ey']=lp(p[a+'ey'],0,q);p[a+'hx']=lp(p[a+'hx'],-.02+.18*rc,q)};
-   L('l',1,j);if(id=='teo')L('r',-1,j);else{p.cy+=-.38*j;p.lay+=.38*j;p.hy+=.32*j}p.hx=lp(p.hx,-o.pit*.6,j);p.cx-=.05*rc*j;p.sx+=.02*j}
+   L('l',1,j);if(id=='teo')L('r',-1,j);else{p.cy+=-.38*j;p.lay+=.38*j;p.hy+=.32*j}if(id=='vale')p.lhx=lp(p.lhx,VPL-.10*rc,j);p.hx=lp(p.hx,-o.pit*.6,j);p.cx-=.05*rc*j;p.sx+=.02*j}
   return p};
  // moves: k = [time, {numbers}] keys; w = blend in/out; hit = when it lands; go = forward push
  const Q=(d,o,...k)=>({d,k,wi:.05,wo:.16,...o}),R=(o)=>o;
@@ -76,6 +76,7 @@ function ACTOR(M){const id=M.id,{P0,K}=M.rg,mk=o=>Object.assign({},P0,o),S=Math.
   c3:Q(.52,{hit:.24,go:4.6,r:2.7,arc:6.3,dm:44,big:1,shots:6,spin:TAU},[0,{ry:-.10,lex:1.2,rex:1.2}],[.10,{ry:-.12,cx:.1,lax:.4,rax:.4,laz:.3,raz:.3,lex:1.6,rex:1.6,...FT(.05,.08,-.05,-.08)}],[.22,{ry:.03,lax:.6,rax:.6,laz:1.5,raz:1.5,lex:.05,rex:.05,lfy:.10,rfy:.30,rfz:.30,rfx:-.15,lfp:.5,rfp:.1}],[.38,{ry:.02,lax:.6,rax:.6,laz:1.5,raz:1.5,lex:.05,rex:.05,lfy:.06,rfy:.24,rfz:.24,rfx:-.18,lfp:.4,rfp:.1}],[.52,{ry:-.06}]),
   fin:Q(1.0,{hit:.50,go:0,fin:1,shots:2},[0,{lfy:.1,lfz:.1}],[.20,{rp:-.10,sx:-.1,lfy:.42,lfz:.36,lfp:-.4,lax:.4,rax:.4,lex:1.6,rex:1.6}],[.34,{rp:.05,sx:.12,cx:.12,hx:.25,lfy:.30,lfz:.32,lfp:-.1,ry:-.02,lax:1.45,rax:1.45,lay:-.25,ray:-.25,lex:.1,rex:.1}],[.72,{rp:.03,sx:.05,cx:.05,hx:.2,lfy:.30,lfz:.32,lfp:-.1,ry:-.02,lax:1.6,rax:1.6,lay:-.25,ray:-.25,lex:.4,rex:.4,lhx:.4,rhx:.4}],[1.0,{lex:1.5,rex:1.5}]),
   sp:Q(1.1,{wi:.06,wo:.2,spin:TAU*2,shots:1},[0,{laz:.8,raz:.8,lex:.8,rex:.8,ry:-.05}],[.2,{lax:.5,rax:.5,laz:1.5,raz:1.5,lex:.05,rex:.05,ry:.02,lfp:.4,rfp:.5,lfy:.06,rfy:.10,rfz:-.06}],[.95,{lax:.9,rax:.9,laz:1.4,raz:1.4,lex:.05,rex:.05,ry:.02,lfp:.4,rfp:.5,lfy:.06,rfy:.12,rfz:-.06}],[1.1,{}])});
+ if(id=='vale')Object.assign(MV,valeMoves(Q,FT).main);
  Object.assign(MV,bladeMoves(id,Q,FT));
  const s={ph:0,m:null,t:0,last:mk({}),bl:0,nb:2,spin:0,mo:0,talk:0},key=(m,t)=>{const k=m.k;let i=0;while(i<k.length-2&&t>k[i+1][0])i++;const a=k[i],b=k[i+1],u=cl((t-a[0])/Math.max(.001,b[0]-a[0]),0,1),e=u*u*(3-2*u);return[a[1],b[1],e]};
  // a move with fl runs through its keys without stopping at each one, and starts from wherever he already is, so one cut becomes the next

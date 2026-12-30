@@ -1088,7 +1088,7 @@ const looseHair = async page => {
   await duskReady(page);
   const bad = await page.evaluate(async () => {
     const out = [], z = t => new Promise(r => setTimeout(r, t)); SV.auto = 0; goPlace('dusk');
-    for (const id of ['barty', 'moss', 'teo']) {
+    for (const id of ['barty', 'moss', 'teo', 'vale']) {
       await choose(id); start(0); G.zone = 99; for (let i = 0; i < 100 && !hair(); i++) { tick(1 / 30); await z(100); }
       function hair() { let n = 0; HR.g.traverse(m => { const a = m.geometry && m.geometry._lh && m.geometry.attributes.si; if (a && !n) for (let i = 3; i < a.array.length; i += 4) n += a.array[i] > 127; }); return n; }
       if (hair() < 100) out.push(`${id} has ${hair()} points of loose hair`);
@@ -1417,7 +1417,7 @@ const IPAD = touch({ width: 834, height: 1194 }, { width: 420, height: 500 }), I
     ['Hangar: four skies', 'sh/out', fourSkies, { width: 160, height: 100 }],
     ['Hangar: rocks out of view', 'sh/out', rockLists, { width: 160, height: 100 }],
     ['Hangar: Long Dusk scores', 'sh/out', hubScores],
-    ...PLACES.map((p, i) => ['Long Dusk: ' + p, 'tp/out', dusk(p, ['barty', 'moss', 'teo'][i % 3])]),
+    ...PLACES.map((p, i) => ['Long Dusk: ' + p, 'tp/out', dusk(p, ['barty', 'moss', 'teo', 'vale'][i % 4])]),
     ['Long Dusk: loose hair', 'tp/out', looseHair, { width: 160, height: 100 }],
     ['Long Dusk: footprints, marks and light', 'tp/out', duskMarks, { width: 160, height: 100 }],
     ["Long Dusk: Barty's voice", 'tp/out', duskVoice, { width: 160, height: 100 }],
