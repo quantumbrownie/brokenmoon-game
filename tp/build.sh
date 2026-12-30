@@ -5,7 +5,7 @@ ui=R('ui.html').replace('<button id="ps" aria-label="Pause" style="display:none"
 ui=ui.replace('<section class="s" id="menu">','<button id="ps" aria-label="Pause"></button><style>#ps{display:none;z-index:6;position:fixed}.play #ps{display:block}</style>\n<section class="s" id="menu">',1)
 h='''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Long Dusk</title>
-<meta name="claude:search" content="A stylish third-person shooter set in permanent sunset on TRAPPIST-1 e. Play as Barty the duellist, Moss the mechanic or Teo the pilot, and fight raider robots with guns, combos, dashes, slow-motion dodges and finishers, then a giant six-legged boss on a mirror lake. 3D action game for phone and computer.">
+<meta name="claude:search" content="A stylish third-person shooter set in permanent sunset on TRAPPIST-1 e. Play as Barty the duellist, Moss the mechanic, Teo the pilot or Vale the android, and fight raider robots with guns, combos, dashes, slow-motion dodges and finishers, then a giant six-legged boss on a mirror lake. 3D action game for phone and computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1b0f1c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap"></head><body>
 '''+ui+'''

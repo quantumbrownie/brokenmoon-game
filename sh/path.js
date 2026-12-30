@@ -27,7 +27,7 @@ const WAY=[
  {n:'Ultimatum',u:['manta','rookmant']}];
 WAY.forEach((j,k)=>{j.k=k;j.i=j.p?-1:MS.findIndex(m=>m.n==j.n);if(!j.p&&j.i<0)console.error('No mission is called '+j.n)});
 const FIRST=['longshore','kestrel','rookery'],XTRA={'The Long Night':'The Leviathan',Ringfall:'Just One Lap'},wayOf=n=>WAY.find(j=>j.n==n),wayAt=i=>WAY.find(j=>!j.p&&j.i==i),wayFoot=p=>WAY.find(j=>j.p==p);
-const medals=i=>(i<SI?SAVE.md[i]:LO().md[i-SI])||[0,0,0],footBest=p=>['barty','moss','teo'].reduce((a,h)=>Math.max(a,((LDB().best||{})[h+(p=='dusk'?'':'_'+p)]||{s:-1}).s),-1);
+const medals=i=>(i<SI?SAVE.md[i]:LO().md[i-SI])||[0,0,0],footBest=p=>['barty','moss','teo','vale'].reduce((a,h)=>Math.max(a,((LDB().best||{})[h+(p=='dusk'?'':'_'+p)]||{s:-1}).s),-1);
 // a job is past once it's won, or once the story has been moved on without it. The first one that isn't is next. Everything past stays open
 const jDone=j=>j.p?footBest(j.p)>=0:!!medals(j.i)[0],jPast=j=>jDone(j)||!!(SAVE.skip||{})[j.n],nextJ=()=>WAY.find(j=>!jPast(j)),jOpen=j=>!!SAVE.all||jPast(j)||j==nextJ(),afterJ=j=>{const m=WAY[j.k+1];return m&&jOpen(m)?m:nextJ()};
 const xOpen=n=>!!SAVE.all||jPast(wayOf(XTRA[n]))||(n=='Ringfall'?RGB().best:SAVE.best)>0,feetOpen=()=>WAY.filter(j=>j.p&&jOpen(j)).map(j=>j.p);

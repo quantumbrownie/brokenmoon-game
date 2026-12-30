@@ -2,7 +2,8 @@
 const HERO={
  barty:{n:'Barty',f:'barty.js',fine:'barty_fine.js',h:1.90,d:()=>window.B3L,col:0xffd27a,line:'Sabre and duelling pistol',how:'Quick. Charges, ripostes and showing off.'},
  moss:{n:'Moss',f:'moss3d.js',fine:'moss_fine.js',h:1.98,d:()=>(window.C3||{}).moss,col:0x7dffb0,line:'Spanner and rivet cannon',how:'Heavy. One swing clears a crowd.'},
- teo:{n:'Teo',f:'teo3d.js',fine:'teo_fine.js',h:1.88,d:()=>(window.C3||{}).teo,col:0xffb347,line:'Twin pistols and boots',how:'Never stops moving. Best from mid air.'}};
+ teo:{n:'Teo',f:'teo3d.js',fine:'teo_fine.js',h:1.88,d:()=>(window.C3||{}).teo,col:0xffb347,line:'Twin pistols and boots',how:'Never stops moving. Best from mid air.'},
+ vale:{n:'Vale',f:'vale3d.js',h:1.93,d:()=>(window.C3||{}).vale,col:0xff9ecb,line:'Open hands and a beam of light',how:'Calm. Sees it coming, and slows it down.'}};
 const un64=(s,K)=>{if(typeof s!='string')return s;const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new K(u.buffer)};
 const texOf=s=>{const t=new T.Texture(),i=new Image();t.flipY=false;t.anisotropy=4;t.ready=new Promise(ok=>{i.onload=()=>{t.image=i;t.needsUpdate=true;ok()};i.onerror=ok});i.src=s;return t};
 const HLIT=SKYC+SHAD+HAZE+LAMP+SHIP.slice(SHIP.indexOf('vec3 ship'))+GI+`uniform float hurt,ghost;uniform float tri;vec3 lit(vec3 c,vec3 N,vec3 w){vec3 V=normalize(cam-w);float nl=dot(N,sd),s=shadow(w+N*.03,.0012),k=smoothstep(-.12,.10,nl)*s;if(tri>0.)k=mix(k,(.55*smoothstep(-.14,-.04,nl)+.45*smoothstep(.36,.46,nl))*s,tri);
@@ -80,4 +81,6 @@ const WEAPONS={
   // across his back, handle up by his right shoulder
   const aw=worn(RG,'chest',sg,[-.150,.985,-.122],[.50,-.86,.02],[0,0,1]);return{all:[gun,sw,aw],gun:[gun],mel:sw,away:aw}},
  teo(RG){const mk=()=>{const g=Build(),Y=0xf0b53a,K=0x23252e,S=0x8d95a6;g.add(BX(.021,.112,.030,.25),K,0,0,.048,.010).add(BX(.017,.120,.012,.3),Y,0,0,.052,.028).add(CY(.0062,.0062,.05,10),S,0,0,.118,.012).add(CY(.0088,.0088,.012,10),0xffb347,1,0,.140,.012).add(BX(.016,.028,.060,.3),0x3b2a22,0,0,-.006,-.022,.28).add(BX(.012,.022,.042,.2),S,0,0,.050,-.020).add(BX(.006,.018,.010,.2),Y,0,0,-.002,.034);return g.done()};
-  const L=held(RG,'L',mk(),[-.004,-.055,.012],[0,-1,.05]),R=held(RG,'R',mk(),[.004,-.055,.012],[0,-1,.05]);L.len=R.len=.145;return{all:[L,R],gun:[L,R],mel:null}}};
+  const L=held(RG,'L',mk(),[-.004,-.055,.012],[0,-1,.05]),R=held(RG,'R',mk(),[.004,-.055,.012],[0,-1,.05]);L.len=R.len=.145;return{all:[L,R],gun:[L,R],mel:null}},
+ // nothing to carry: a ring of light in each palm. He only fires the left one
+ vale(RG){const mk=()=>{const g=Build();g.add(TO(.0135,.0017,6,20),0xffa6d0,1,0,0,0).add(TO(.0065,.0012,6,14),0xffe2f0,1,0,0,0);return g.done()},f=(a,x)=>held(RG,a,mk(),[x,-.052,.016],[0,-1,.05]),L=f('L',-.006),R=f('R',.006);L.len=R.len=.004;return{all:[L,R],gun:[L,R],mel:null}}};

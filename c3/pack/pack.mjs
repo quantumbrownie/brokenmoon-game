@@ -40,8 +40,8 @@ function pack(m,I){// m: {p,n,u,si,sw,a?} as arrays, I: the faces' corners
  for(const[k,n]of[['p',3],['n',3],['u',2],['si',4],['sw',4],...(E?[['a',2]]:[])])from.forEach((v,i)=>{for(let j=0;j<n;j++)if(o[k][i*n+j]!=m[k][v*n+j])bad(k)});
  const S=(A,g)=>{const l=[];for(let f=0;f<F;f++){let q=[g(A[f*3]),g(A[f*3+1]),g(A[f*3+2])];const k=q.indexOf(Math.min(...q));l.push([q[k],q[(k+1)%3],q[(k+2)%3]].join())}return l.sort().join(';')};if(S(o.i,v=>from[v])!=S(I,v=>v))bad('faces');
  return q}
-// Long Dusk's own page has only these three men. Every game uses their more detailed models when it draws with WebGPU
-const DUSK=['barty.js','barty_fine.js','moss3d.js','moss_fine.js','teo3d.js','teo_fine.js'];
+// Long Dusk's own page has only these four men. Every game uses the more detailed models, for those who have one, when it draws with WebGPU
+const DUSK=['barty.js','barty_fine.js','moss3d.js','moss_fine.js','teo3d.js','teo_fine.js','vale3d.js'];
 const J=JSON.stringify,part=(s,IK,drop)=>{const m={p:un(s.p,Int16Array),n:un(s.n,Int8Array),u:un(s.u,Uint16Array),si:un(s.si,Uint8Array),sw:un(s.sw,Uint8Array)};if(s.a)m.a=un(s.a,Uint8Array);let I=un(s.i,IK);
  if(drop)I=I.filter((_,i)=>!drop.some(h=>h[(i/3|0)>>3]>>((i/3|0)&7)&1));return pack(m,new Uint32Array(I))};
 const lit=(o,q)=>'Object.assign(U('+J(q)+'),'+J(o)+')';
