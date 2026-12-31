@@ -106,7 +106,7 @@ PAGES.walk=h=>{const b=btn('Menu',()=>page('home'),'q wx'),n=el('p','wn'),a=el('
  WSP=spots();wnote.h=setTimeout(()=>wnote(t?'Left thumb moves, right thumb looks':'WASD to move, mouse to look, Space to jump, Shift to dash, E to talk'),300);const W=WALK;if(W.me!=SAVE.pilot)setTimeout(()=>{if(WALK==W)wnote(`${PIL.C[SAVE.pilot].n} has no walking model yet, so you’re ${PIL.C[W.me].n}`)},3600)};
 // ---- your own body. It moves the way the men do in Long Dusk: the same steps, speeds, jump, dash and camera, all times WS because everybody here is that much bigger
 const WS=1.27,wlp=(a,b,k)=>a+(b-a)*k,wdamp=(a,b,l,dt)=>a+(b-a)*(1-Math.exp(-l*dt)),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const GAIT=(()=>{const lp=wlp,damp=wdamp,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)},bladeMoves=()=>({});
+const GAIT=(()=>{const lp=wlp,damp=wdamp,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)},bladeMoves=()=>({}),valeMoves=()=>({main:{}});/* nobody fights here, so the fighting moves (tp/src/blade.js) stay out. Anything new anim.js takes from there needs a stand-in like these */
 /*GAIT*/
 return ACTOR})(),WAK={};
 // not everybody has a body yet. Whoever hasn't is walked about by the man last picked in Long Dusk
