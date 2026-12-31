@@ -150,6 +150,18 @@ const homeAndCrew = async page => {
     if (!missing.length) break;
   }
   want(!missing.length, 'crew models that never appeared: ' + missing.join(', '));
+  // fly as each of them in turn: the body you walk about in has to become theirs, and move when you do
+  const stuck = await page.evaluate(ids => {
+    const g = __g, was = g.SAVE.pilot, out = [];
+    for (const id of ids) {
+      const who = g.PIL.C[id].n, s = g.WSP.find(s => s.q && s.q.id === id), b = s && s.a().find(a => a[0] === 'Fly as ' + who);
+      if (!b) { if (g.SAVE.pilot !== id) out.push(who + ' has no Fly as button'); continue; }
+      try { b[1](); g.WALK.vz = 3; for (let i = 0; i < 10; i++) g.step(1 / 60); } catch (e) { out.push(who + ': ' + e.message); continue; }
+      const m = g.body(), at = m && m.parent.position; if (g.WALK.me !== id || !m || !m.visible || Math.hypot(at.x - g.WALK.x, at.z - g.WALK.z) > .5) out.push(who + ' was left behind');
+    }
+    g.SAVE.pilot = was; g.save(); g.page('home'); g.home('home'); g.walkOn(); return out;
+  }, crew);
+  want(!stuck.length, 'could not switch to: ' + stuck.join(', '));
   await page.evaluate(() => __g.draw());
   await galley(page);
 };
